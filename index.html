@@ -1688,8 +1688,8 @@ function isFirebaseConfigured() {
   return Boolean(
     FIREBASE_CONFIG.apiKey &&
     FIREBASE_CONFIG.databaseURL &&
-    !FIREBASE_CONFIG.apiKey.startsWith('__FIREBASE_') &&
-    !FIREBASE_CONFIG.databaseURL.startsWith('__FIREBASE_')
+    !/^__.*__$/.test(FIREBASE_CONFIG.apiKey) &&
+    !/^__.*__$/.test(FIREBASE_CONFIG.databaseURL)
   );
 }
 
