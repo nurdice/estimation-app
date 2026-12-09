@@ -897,13 +897,8 @@
       border: 1px solid var(--border); border-radius: var(--r-lg);
       background: var(--elevated); padding: 10px 11px;
       display: flex; flex-direction: column; gap: 6px;
-      transition: border-color .15s, background .15s, opacity .15s, transform .12s;
+      transition: border-color .15s, background .15s;
     }
-    .ticket-queue-item.is-clickable { cursor: pointer; }
-    .ticket-queue-item.is-clickable:hover { border-color: var(--accent); }
-    .ticket-queue-item.is-dragging { opacity: .45; }
-    .ticket-queue-item.drag-over { border-color: var(--accent-l); box-shadow: 0 -2px 0 var(--accent); }
-    .ticket-queue-drag { color: var(--text-3); font-size: 12px; cursor: grab; user-select: none; letter-spacing: -1px; }
     .ticket-queue-item.is-active {
       border-color: var(--accent); background: rgba(99,102,241,.12);
     }
@@ -2046,6 +2041,41 @@ function subscribeRoom() {
     if (!data) { toast('Session ended.', 'error'); leaveRoom({ skipTransferCheck: true }); return; }
     handleSessionUpdate(data);
   });
+
+  // Re-assert online presence & onDisconnect whenever Firebase reconnects (e.g. after laptop sleep)
+  if (!S._demoMode && db) {
+    const connRef = db.ref('.info/connected');
+    const connCb = snap => {
+      if (snap.val() === true && S.roomCode && S.userId && !S._leaving) {
+        const onlineRef = db.ref('sessions/' + S.roomCode + '/participants/' + S.userId + '/online');
+        onlineRef.onDisconnect().set(false).catch(() => {});
+        onlineRef.set(true).catch(() => {});
+      }
+    };
+    connRef.on('value', connCb);
+    S._listeners.push(() => connRef.off('value', connCb));
+  }
+}
+
+let _lastHiddenAt = 0;
+async function resyncRoomOnWake() {
+  if (S._demoMode || !db || !S.roomCode || !S.userId || S._leaving) return;
+  try {
+    if (firebase.auth && !firebase.auth().currentUser) {
+      await firebase.auth().signInAnonymously();
+    }
+    db.goOffline();
+    db.goOnline();
+    const snap = await dbOnce('sessions/' + S.roomCode);
+    if (!snap.exists()) {
+      toast('Session ended.', 'error');
+      leaveRoom({ skipTransferCheck: true });
+      return;
+    }
+    handleSessionUpdate(snap.val());
+  } catch(e) {
+    console.warn('Wake resync failed:', e);
+  }
 }
 
 function handleSessionUpdate(data) {
@@ -4246,19 +4276,11 @@ function renderTicketQueue() {
     return;
   }
 
-  let _dragQueueIdx = null;
   list.innerHTML = '';
   queue.forEach((item, idx) => {
     const active = isQueueItemActive(item);
     const el = document.createElement('div');
-    el.className = 'ticket-queue-item' +
-      (S.isMod ? ' is-clickable' : '') +
-      (active ? ' is-active' : '') +
-      (item.done ? ' is-done' : '');
-    if (S.isMod) {
-      el.draggable = true;
-      el.title = 'Click to load · Drag to reorder';
-    }
+    el.className = 'ticket-queue-item' + (active ? ' is-active' : '') + (item.done ? ' is-done' : '');
 
     const keyHtml = item.url && /^https?:\/\//i.test(item.url)
       ? `<a class="ticket-queue-key" href="${escHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escHtml(item.key)}</a>`
@@ -4272,7 +4294,6 @@ function renderTicketQueue() {
 
     el.innerHTML = `
       <div class="ticket-queue-top">
-        ${S.isMod ? '<span class="ticket-queue-drag" title="Drag to reorder">⋮⋮</span>' : ''}
         <span class="ticket-queue-idx">#${idx + 1}</span>
         ${keyHtml}
         <span style="flex:1"></span>
@@ -4290,41 +4311,6 @@ function renderTicketQueue() {
     `;
 
     if (S.isMod) {
-      el.addEventListener('click', e => {
-        if (e.target.closest('a, button')) return;
-        loadQueuedTicket(idx);
-      });
-      el.addEventListener('dragstart', e => {
-        _dragQueueIdx = idx;
-        el.classList.add('is-dragging');
-        if (e.dataTransfer) {
-          e.dataTransfer.effectAllowed = 'move';
-          e.dataTransfer.setData('text/plain', String(idx));
-        }
-      });
-      el.addEventListener('dragend', () => {
-        _dragQueueIdx = null;
-        el.classList.remove('is-dragging');
-        list.querySelectorAll('.drag-over').forEach(n => n.classList.remove('drag-over'));
-      });
-      el.addEventListener('dragover', e => {
-        if (_dragQueueIdx === null || _dragQueueIdx === idx) return;
-        e.preventDefault();
-        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
-        el.classList.add('drag-over');
-      });
-      el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
-      el.addEventListener('drop', async e => {
-        e.preventDefault();
-        el.classList.remove('drag-over');
-        if (_dragQueueIdx === null || _dragQueueIdx === idx) return;
-        const from = _dragQueueIdx;
-        _dragQueueIdx = null;
-        const next = S.ticketQueue.slice();
-        const [moved] = next.splice(from, 1);
-        next.splice(idx, 0, moved);
-        await dbSet('sessions/' + S.roomCode + '/ticketQueue', next);
-      });
       el.querySelector('[data-action="load"]')?.addEventListener('click', () => loadQueuedTicket(idx));
       el.querySelector('[data-action="up"]')?.addEventListener('click', () => moveQueueItem(idx, -1));
       el.querySelector('[data-action="down"]')?.addEventListener('click', () => moveQueueItem(idx, 1));
@@ -4852,6 +4838,20 @@ function wireEvents() {
     rejoinAsHost(document.getElementById('joinRejoinSpectate').checked);
   });
   document.getElementById('rejoinDismissBtn').addEventListener('click', dismissRejoin);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      _lastHiddenAt = Date.now();
+    } else if (document.visibilityState === 'visible' && S.roomCode) {
+      // Re-sync if tab was hidden/asleep for more than 30 seconds
+      if (_lastHiddenAt && Date.now() - _lastHiddenAt > 30000) {
+        resyncRoomOnWake();
+      }
+    }
+  });
+  window.addEventListener('online', () => {
+    if (S.roomCode) resyncRoomOnWake();
+  });
 
   // Setup demo button
   document.getElementById('setupDemoBtn').addEventListener('click', () => {
