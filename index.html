@@ -254,7 +254,7 @@
     /* ── Room Body ─────────────────────────────────────────────── */
     .room-body {
       flex: 1; min-height: 0; display: grid; overflow: hidden;
-      grid-template-columns: 1fr 300px;
+      grid-template-columns: 1fr 340px;
       grid-template-rows: 1fr;
     }
 
@@ -769,10 +769,11 @@
       position: sticky; top: 0; background: var(--surface); z-index: 2; flex-shrink: 0;
     }
     .sidebar-tab {
-      flex: 1; padding: 11px 8px; text-align: center;
-      font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .8px;
+      flex: 1; padding: 11px 4px; text-align: center;
+      font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .5px;
       color: var(--text-3); cursor: pointer; border: none; background: none;
       border-bottom: 2px solid transparent; transition: color .15s, border-color .15s;
+      white-space: nowrap;
     }
     .sidebar-tab.active { color: var(--accent-l); border-bottom-color: var(--accent); }
     .sidebar-tab:hover:not(.active) { color: var(--text-2); }
@@ -842,7 +843,126 @@
     .rejoin-banner-text { flex: 1; min-width: 0; }
     .rejoin-banner-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
     .rejoin-banner-sub { font-size: 12px; color: var(--text-2); }
-    .rejoin-banner-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .rejoin-banner-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .rejoin-spectate-opt {
+      display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+      color: var(--text-2); cursor: pointer; user-select: none; margin-top: 6px;
+    }
+    .rejoin-spectate-opt input { width: 14px; height: 14px; accent-color: var(--accent); cursor: pointer; }
+
+    /* ── Spectator mode toggle in room header ────────────────────── */
+    .spectator-toggle-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      height: 32px; padding: 0 11px; border-radius: var(--r);
+      font-size: 12px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--elevated); color: var(--text-2);
+      transition: border-color .15s, background .15s, color .15s; white-space: nowrap;
+    }
+    .spectator-toggle-btn:hover { border-color: var(--accent); color: var(--text); }
+    .spectator-toggle-btn.active {
+      border-color: rgba(234,179,8,.45); background: rgba(234,179,8,.12); color: var(--yellow);
+    }
+
+    /* ── Preload Tickets (Create Screen + Sidebar Queue + Modal) ─── */
+    .create-preload-toggle {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; padding: 10px 12px; border-radius: var(--r);
+      border: 1px dashed var(--border); background: var(--elevated);
+      color: var(--text-2); font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: border-color .15s, color .15s;
+    }
+    .create-preload-toggle:hover { border-color: var(--accent); color: var(--text); }
+    .create-preload-box {
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 12px; border-radius: var(--r-lg);
+      border: 1px solid var(--border); background: rgba(39,39,42,.55);
+    }
+    .preload-count-pill {
+      display: inline-flex; align-items: center; padding: 2px 8px;
+      border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: rgba(99,102,241,.16); color: var(--accent-l);
+    }
+    .queue-toolbar {
+      display: flex; align-items: center; gap: 6px; padding: 10px 12px;
+      border-bottom: 1px solid var(--border); flex-shrink: 0;
+    }
+    .queue-toolbar-info { flex: 1; font-size: 12px; color: var(--text-3); }
+    .ticket-queue-list {
+      display: flex; flex-direction: column; overflow-y: auto; flex: 1; padding: 6px 8px; gap: 6px;
+    }
+    .ticket-queue-empty {
+      padding: 28px 16px; text-align: center; color: var(--text-3); font-size: 13px; line-height: 1.6;
+    }
+    .ticket-queue-item {
+      border: 1px solid var(--border); border-radius: var(--r-lg);
+      background: var(--elevated); padding: 10px 11px;
+      display: flex; flex-direction: column; gap: 6px;
+      transition: border-color .15s, background .15s;
+    }
+    .ticket-queue-item.is-active {
+      border-color: var(--accent); background: rgba(99,102,241,.12);
+    }
+    .ticket-queue-item.is-done { opacity: .72; }
+    .ticket-queue-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .ticket-queue-idx {
+      font-size: 11px; font-weight: 700; color: var(--text-3); min-width: 18px;
+    }
+    .ticket-queue-key {
+      font-family: 'SF Mono', 'Fira Code', Consolas, monospace;
+      font-size: 12px; font-weight: 700; color: var(--accent-l); flex-shrink: 0;
+      text-decoration: none;
+    }
+    .ticket-queue-key:hover { text-decoration: underline; }
+    .ticket-queue-badge {
+      font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+      text-transform: uppercase; letter-spacing: .4px; flex-shrink: 0;
+    }
+    .ticket-queue-badge.active { background: rgba(99,102,241,.22); color: var(--accent-l); }
+    .ticket-queue-badge.done { background: rgba(34,197,94,.16); color: var(--green); }
+    .ticket-queue-badge.pts { background: rgba(255,255,255,.08); color: var(--text-2); }
+    .ticket-queue-summary {
+      font-size: 12px; color: var(--text); line-height: 1.4;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .ticket-queue-actions {
+      display: flex; align-items: center; gap: 4px; margin-top: 2px;
+    }
+    .ticket-q-btn {
+      font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: var(--r);
+      border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
+      cursor: pointer; transition: border-color .15s, color .15s, background .15s;
+    }
+    .ticket-q-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--text); }
+    .ticket-q-btn:disabled { opacity: .4; cursor: not-allowed; }
+    .ticket-q-btn.primary { border-color: rgba(99,102,241,.5); color: var(--accent-l); background: rgba(99,102,241,.12); }
+    .ticket-q-btn.primary:hover:not(:disabled) { background: rgba(99,102,241,.22); }
+    .ticket-q-btn.danger:hover:not(:disabled) { border-color: var(--red); color: var(--red); }
+
+    .modal-card.modal-lg { max-width: 560px; max-height: 88vh; display: flex; flex-direction: column; }
+    .preload-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+    .preload-tab-btn {
+      flex: 1; padding: 8px 10px; border-radius: var(--r); border: 1.5px solid var(--border);
+      background: var(--elevated); color: var(--text-2); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .preload-tab-btn.active { border-color: var(--accent); background: rgba(99,102,241,.16); color: var(--accent-l); }
+    .jql-presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .jql-preset-chip {
+      font-size: 11px; padding: 3px 8px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--elevated); color: var(--text-2); cursor: pointer;
+    }
+    .jql-preset-chip:hover { border-color: var(--accent); color: var(--text); }
+    .jql-results-list {
+      display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto;
+      margin-top: 10px; padding-right: 2px;
+    }
+    .jql-result-row {
+      display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px;
+      border-radius: var(--r); border: 1px solid var(--border); background: var(--elevated);
+      cursor: pointer; font-size: 12px;
+    }
+    .jql-result-row input { margin-top: 2px; accent-color: var(--accent); flex-shrink: 0; }
+    .jql-result-key { font-family: 'SF Mono', 'Fira Code', Consolas, monospace; font-weight: 700; color: var(--accent-l); flex-shrink: 0; }
+    .jql-result-summary { flex: 1; color: var(--text); line-height: 1.35; }
 
     /* ── Transfer Host modal ─────────────────────────────────────── */
     .transfer-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 20px; max-height: 260px; overflow-y: auto; }
@@ -918,7 +1038,7 @@
           <div class="step-content">
             <div class="step-title">Paste config into this file</div>
             <div class="step-body">
-              Open <code>backlog-refinement/index.html</code> and find the <code>FIREBASE_CONFIG</code> section near the bottom.
+              Open <code>index.html</code> and find the <code>FIREBASE_CONFIG</code> section near the bottom.
               Replace the placeholder values with your config. Save &amp; deploy.
             </div>
           </div>
@@ -959,6 +1079,10 @@
         <div class="rejoin-banner-text">
           <div class="rejoin-banner-title" id="rejoinBannerTitle">Rejoin your session</div>
           <div class="rejoin-banner-sub" id="rejoinBannerSub">You were facilitating a session. Tap to rejoin as host.</div>
+          <label class="rejoin-spectate-opt">
+            <input type="checkbox" id="rejoinSpectate" />
+            <span>Rejoin as spectator (won't vote)</span>
+          </label>
         </div>
         <div class="rejoin-banner-actions">
           <button class="btn btn-primary btn-sm" id="rejoinBtn">Rejoin as host</button>
@@ -1038,6 +1162,34 @@
             <span style="font-size:14px;">I'm facilitating only (spectator — won't vote)</span>
           </label>
         </div>
+        <div class="field">
+          <button type="button" class="create-preload-toggle" id="createPreloadToggle">
+            <span>📋 Preload Jira tickets (optional)</span>
+            <span class="preload-count-pill hidden" id="createPreloadCount">0</span>
+          </button>
+          <div class="create-preload-box hidden" id="createPreloadBox">
+            <div class="field">
+              <label class="label" for="createJiraDomain">Jira site URL (for ticket keys / JQL)</label>
+              <input class="input" id="createJiraDomain" type="url" placeholder="https://yourteam.atlassian.net" style="height:36px;font-size:13px;" />
+            </div>
+            <div class="field">
+              <label class="label" for="createPreloadInput">Paste ticket URLs or keys</label>
+              <textarea class="input" id="createPreloadInput" rows="3" placeholder="https://yourteam.atlassian.net/browse/PROJ-101&#10;PROJ-102, PROJ-103"></textarea>
+              <span class="help-text">One per line or comma-separated. First ticket loads automatically.</span>
+            </div>
+            <div class="field">
+              <label class="label" for="createPreloadJql">Or import via JQL</label>
+              <div style="display:flex;gap:6px;">
+                <input class="input" id="createPreloadJql" type="text" placeholder="sprint in openSprints() ORDER BY Rank ASC" style="height:34px;font-size:12px;" />
+                <button type="button" class="btn btn-ghost btn-sm" id="createPreloadJqlBtn" style="height:34px;flex-shrink:0;">Fetch</button>
+              </div>
+              <div class="jql-presets">
+                <button type="button" class="jql-preset-chip" data-jql-target="createPreloadJql" data-jql="sprint in openSprints() ORDER BY Rank ASC">Active sprint</button>
+                <button type="button" class="jql-preset-chip" data-jql-target="createPreloadJql" data-jql="statusCategory != Done ORDER BY Rank ASC">Open backlog</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
       <div class="form-footer">
         <button class="btn btn-primary btn-lg btn-block" id="createSubmitBtn">Create session →</button>
@@ -1060,6 +1212,20 @@
   <div class="form-screen-body">
     <div class="form-card">
       <button class="form-back" id="joinBackBtn">← Back</button>
+      <div class="rejoin-banner hidden" id="joinRejoinBanner" style="margin-bottom:20px;">
+        <div class="rejoin-banner-icon">⚡</div>
+        <div class="rejoin-banner-text">
+          <div class="rejoin-banner-title" id="joinRejoinTitle">Rejoin as facilitator</div>
+          <div class="rejoin-banner-sub" id="joinRejoinSub">Your saved host session matches this room.</div>
+          <label class="rejoin-spectate-opt">
+            <input type="checkbox" id="joinRejoinSpectate" />
+            <span>Rejoin as spectator (won't vote)</span>
+          </label>
+        </div>
+        <div class="rejoin-banner-actions">
+          <button class="btn btn-primary btn-sm" id="joinRejoinBtn">Rejoin as host</button>
+        </div>
+      </div>
       <div class="form-title">Join a session</div>
       <div class="form-sub">Enter the room code shared by your facilitator.</div>
       <div class="form-body">
@@ -1106,6 +1272,9 @@
       </div>
     </div>
     <div class="room-header-right">
+      <button class="spectator-toggle-btn" id="spectatorToggleBtn" title="Switch between voting and spectator mode">
+        <span id="spectatorToggleText">🗳 Voting</span>
+      </button>
       <button class="room-code-badge" id="copyRoomCodeBtn" title="Click to copy link">
         <span id="roomCodeDisplay">------</span>
         <span class="copy-icon">⎘</span>
@@ -1141,8 +1310,10 @@
         <button class="btn btn-success btn-sm hidden" id="revealBtn">👁 Reveal votes</button>
         <button class="btn btn-ghost btn-sm hidden" id="cancelVotingBtn" title="Cancel this round and go back to waiting">✕ Cancel</button>
         <button class="btn btn-ghost btn-sm hidden" id="resetBtn">↺ Next story</button>
+        <button class="btn btn-primary btn-sm hidden" id="nextTicketBtn" title="Load next ticket from queue">⏭ Next ticket</button>
         <button class="btn btn-ghost btn-sm hidden" id="reEstimateBtn">↻ Re-estimate</button>
         <button class="btn btn-primary btn-sm hidden" id="updateJiraPointsBtn">Update Jira points</button>
+        <button class="btn btn-ghost btn-sm" id="openPreloadBtn" title="Preload Jira tickets into queue">📋 Queue</button>
         <button class="btn btn-ghost btn-sm" id="createPollBtn" title="Create a quick poll">&#128202; Poll</button>
         <button class="btn btn-ghost btn-sm" id="transferHostBtn" title="Hand off facilitator role to someone else">&#8646; Transfer host</button>
       </div>
@@ -1197,10 +1368,13 @@
     <aside class="room-sidebar">
       <div class="sidebar-tabs">
         <button class="sidebar-tab active" id="tabParticipants" data-tab="pane-participants">
-          Participants <span id="participantCount" style="margin-left:4px;padding:1px 6px;background:var(--elevated);border-radius:100px;font-size:10px;">0</span>
+          Participants <span id="participantCount" style="margin-left:3px;padding:1px 5px;background:var(--elevated);border-radius:100px;font-size:10px;">0</span>
+        </button>
+        <button class="sidebar-tab" id="tabTickets" data-tab="pane-tickets">
+          Tickets <span id="ticketQueueCount" style="margin-left:3px;padding:1px 5px;background:var(--elevated);border-radius:100px;font-size:10px;">0</span>
         </button>
         <button class="sidebar-tab" id="tabHistory" data-tab="pane-history">
-          History <span id="historyCount" style="margin-left:4px;padding:1px 6px;background:var(--elevated);border-radius:100px;font-size:10px;">0</span>
+          History <span id="historyCount" style="margin-left:3px;padding:1px 5px;background:var(--elevated);border-radius:100px;font-size:10px;">0</span>
         </button>
       </div>
 
@@ -1213,6 +1387,17 @@
         </div>
         <div class="participants-list" id="participantsList">
           <div class="sidebar-waiting">Waiting for participants…</div>
+        </div>
+      </div>
+
+      <div class="sidebar-pane" id="pane-tickets">
+        <div class="queue-toolbar hidden" id="queueToolbar">
+          <span class="queue-toolbar-info" id="queueToolbarInfo">0 queued</span>
+          <button class="btn btn-primary btn-sm" id="queueAddBtn">+ Preload</button>
+          <button class="btn btn-ghost btn-sm" id="queueClearBtn" title="Clear ticket queue">Clear</button>
+        </div>
+        <div class="ticket-queue-list" id="ticketQueueList">
+          <div class="ticket-queue-empty">No preloaded Jira tickets yet.</div>
         </div>
       </div>
 
@@ -1328,6 +1513,62 @@
 </div>
 
 <!-- ════════════════════════════════════════════════════════
+     MODAL: Preload Jira tickets
+═════════════════════════════════════════════════════════ -->
+<div class="modal-overlay hidden" id="preloadModal">
+  <div class="modal-card modal-lg">
+    <div class="modal-title">Preload Jira tickets</div>
+    <div class="modal-sub" style="margin-bottom:14px;">Build a refinement queue by pasting Jira ticket URLs/keys or importing via JQL.</div>
+
+    <div class="field" style="margin-bottom:12px;">
+      <label class="label" for="preloadDomainInput">Jira site URL</label>
+      <input class="input" id="preloadDomainInput" type="url" placeholder="https://yourteam.atlassian.net" style="height:36px;font-size:13px;" />
+      <span class="help-text">Used to build links for bare keys (e.g. PROJ-123) and JQL searches.</span>
+    </div>
+
+    <div class="preload-tabs">
+      <button type="button" class="preload-tab-btn active" id="preloadTabPaste">Paste URLs / Keys</button>
+      <button type="button" class="preload-tab-btn" id="preloadTabJql">Import via JQL</button>
+    </div>
+
+    <div id="preloadPastePane" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
+      <div class="field">
+        <label class="label" for="preloadTextarea">Ticket URLs or keys</label>
+        <textarea class="input" id="preloadTextarea" rows="5" placeholder="https://yourteam.atlassian.net/browse/PROJ-101&#10;PROJ-102, PROJ-103&#10;PROJ-104"></textarea>
+        <span class="help-text">Paste one per line, comma-separated, or space-separated. Summaries are fetched automatically via the Jira proxy.</span>
+      </div>
+      <div class="error-text hidden" id="preloadPasteErr"></div>
+    </div>
+
+    <div id="preloadJqlPane" class="hidden" style="display:flex;flex-direction:column;gap:10px;overflow-y:auto;">
+      <div class="field">
+        <label class="label" for="preloadJqlInput">JQL query</label>
+        <div style="display:flex;gap:8px;">
+          <input class="input" id="preloadJqlInput" type="text" placeholder="sprint in openSprints() ORDER BY Rank ASC" style="height:38px;font-size:13px;" />
+          <button type="button" class="btn btn-primary btn-sm" id="preloadJqlSearchBtn" style="height:38px;">Search</button>
+        </div>
+        <div class="jql-presets">
+          <button type="button" class="jql-preset-chip" data-jql-target="preloadJqlInput" data-jql="sprint in openSprints() ORDER BY Rank ASC">Active sprint</button>
+          <button type="button" class="jql-preset-chip" data-jql-target="preloadJqlInput" data-jql="statusCategory != Done ORDER BY Rank ASC">Open backlog</button>
+          <button type="button" class="jql-preset-chip" data-jql-target="preloadJqlInput" data-jql="assignee = currentUser() AND statusCategory != Done ORDER BY updated DESC">Assigned to me</button>
+        </div>
+      </div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-2);cursor:pointer;">
+        <input type="checkbox" id="preloadUnpointedOnly" style="width:14px;height:14px;accent-color:var(--accent);" />
+        <span>Only show unpointed tickets</span>
+      </label>
+      <div class="error-text hidden" id="preloadJqlErr"></div>
+      <div class="jql-results-list hidden" id="preloadJqlResults"></div>
+    </div>
+
+    <div class="modal-actions" style="margin-top:16px;">
+      <button type="button" class="btn btn-ghost" id="preloadCancelBtn">Cancel</button>
+      <button type="button" class="btn btn-primary" id="preloadAddBtn">Add to queue</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════════════════════
      FIREBASE SDKs  (v10 compat — no bundler needed)
 ═════════════════════════════════════════════════════════ -->
 <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
@@ -1371,6 +1612,7 @@ const S = {
   userId:      null,
   userName:    null,
   isMod:       false,
+  _modId:      null,
   isSpectator: false,
   roomCode:    null,
   scale:       [],
@@ -1380,14 +1622,20 @@ const S = {
   myVote:      null,
   participants: {},          // { uid: { name, vote, spectator, online } }
   storyTitle:  '',
+  jiraUrl:     '',
   round:       0,
   poll:        null,
+  history:     [],
   pollHistory: [],
+  ticketQueue: [],
   _pollDraft:  null,         // array of indices for multi-select in-progress
   _pollType:   'single',     // 'single' | 'multi' — modal type selection
   _dbRef:      null,
   _listeners:  [],
   _demoMode:   false,
+  _leaving:    false,
+  _storyDebounce: null,
+  _jiraDebounce:  null,
   _jiraSuggestedPoint: null,
   _pollAutoCloseTriggered: false,
   _pollKey: null,
@@ -1437,7 +1685,12 @@ function showScreen(name) {
 // ── Firebase init / demo mode ───────────────────────────────
 let db = null;
 function isFirebaseConfigured() {
-  return FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL;
+  return Boolean(
+    FIREBASE_CONFIG.apiKey &&
+    FIREBASE_CONFIG.databaseURL &&
+    !FIREBASE_CONFIG.apiKey.startsWith('__FIREBASE_') &&
+    !FIREBASE_CONFIG.databaseURL.startsWith('__FIREBASE_')
+  );
 }
 
 async function initFirebase() {
@@ -1454,45 +1707,86 @@ async function initFirebase() {
 }
 
 // ═══════════════════════════════════════════════════════════
-//  DEMO MODE  (no Firebase — BroadcastChannel for same browser
-//  This lets the host demo the tool on one machine)
+//  DEMO MODE  (no Firebase — BroadcastChannel + localStorage
+//  This lets the host demo the tool across tabs on one machine)
 // ═══════════════════════════════════════════════════════════
 let _demoStore = {};
 let _demoChannel = null;
+const _demoSubscribers = [];
 const DEMO_ROOM = 'DEMO01';
+const DEMO_STORE_KEY = 'sp_demo_store';
+
+function loadDemoStore() {
+  try {
+    const raw = localStorage.getItem(DEMO_STORE_KEY);
+    if (raw) _demoStore = JSON.parse(raw) || {};
+  } catch(e) { /* storage unavailable */ }
+}
+
+function saveDemoStore() {
+  try { localStorage.setItem(DEMO_STORE_KEY, JSON.stringify(_demoStore)); } catch(e) {}
+}
+
+function notifyDemoSubscribers(changedPaths) {
+  const paths = Array.isArray(changedPaths) ? changedPaths : [changedPaths];
+  _demoSubscribers.slice().forEach(sub => {
+    const matches = paths.some(p =>
+      p === sub.path ||
+      p.startsWith(sub.path + '/') ||
+      sub.path.startsWith(p + '/')
+    );
+    if (matches) sub.cb(getPath(_demoStore, sub.path));
+  });
+}
 
 function demoListen(path, cb) {
+  loadDemoStore();
   // initial call
   cb(getPath(_demoStore, path));
-  // listen for changes
+  const sub = { path, cb };
+  _demoSubscribers.push(sub);
+
+  // listen for changes from other tabs
   const handler = e => {
     const payload = e.data;
-    if (payload && payload.type === 'update' && payload.path.startsWith(path.split('/')[0])) {
-      cb(getPath(_demoStore, path));
+    if (payload && payload.type === 'update') {
+      loadDemoStore();
+      notifyDemoSubscribers(payload.paths || [payload.path]);
     }
   };
   _demoChannel.addEventListener('message', handler);
-  S._listeners.push(() => _demoChannel.removeEventListener('message', handler));
+  S._listeners.push(() => {
+    const idx = _demoSubscribers.indexOf(sub);
+    if (idx !== -1) _demoSubscribers.splice(idx, 1);
+    _demoChannel.removeEventListener('message', handler);
+  });
 }
 
 function demoWrite(path, value) {
   setPath(_demoStore, path, value);
-  _demoChannel.postMessage({ type: 'update', path });
+  saveDemoStore();
+  notifyDemoSubscribers([path]);
+  _demoChannel.postMessage({ type: 'update', path, paths: [path] });
 }
 
 function demoSet(path, data) { demoWrite(path, data); }
 
 function getPath(obj, path) {
-  return path.split('/').filter(Boolean).reduce((acc, k) => acc && acc[k], obj);
+  return path.split('/').filter(Boolean).reduce((acc, k) => (acc && acc[k] !== undefined ? acc[k] : undefined), obj);
 }
 function setPath(obj, path, value) {
   const parts = path.split('/').filter(Boolean);
+  if (!parts.length) return;
   let cur = obj;
   for (let i = 0; i < parts.length - 1; i++) {
     if (!cur[parts[i]] || typeof cur[parts[i]] !== 'object') cur[parts[i]] = {};
     cur = cur[parts[i]];
   }
-  cur[parts[parts.length - 1]] = value;
+  if (value === null || value === undefined) {
+    delete cur[parts[parts.length - 1]];
+  } else {
+    cur[parts[parts.length - 1]] = JSON.parse(JSON.stringify(value));
+  }
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -1513,7 +1807,15 @@ function dbSet(path, data) {
 }
 function dbUpdate(path, data) {
   if (S._demoMode) {
-    Object.entries(data).forEach(([k,v]) => demoSet(path + '/' + k, v));
+    const changed = [];
+    Object.entries(data).forEach(([k, v]) => {
+      const fullPath = path + '/' + k;
+      setPath(_demoStore, fullPath, v);
+      changed.push(fullPath);
+    });
+    saveDemoStore();
+    notifyDemoSubscribers(changed);
+    _demoChannel.postMessage({ type: 'update', path, paths: changed });
     return Promise.resolve();
   }
   return db.ref(path).update(data);
@@ -1524,9 +1826,26 @@ function dbRemove(path) {
 }
 function dbOnce(path) {
   if (S._demoMode) {
+    loadDemoStore();
     return Promise.resolve({ val: () => getPath(_demoStore, path), exists: () => getPath(_demoStore, path) != null });
   }
   return db.ref(path).once('value');
+}
+
+function saveHostSession(overrides = {}) {
+  try {
+    const payload = {
+      roomCode:    S.roomCode,
+      userId:      S.userId,
+      userName:    S.userName,
+      sessionName: S.sessionName,
+      isSpectator: !!S.isSpectator,
+      ...overrides,
+    };
+    if (payload.roomCode && payload.userId) {
+      localStorage.setItem('sp_host_session', JSON.stringify(payload));
+    }
+  } catch(e) { /* storage unavailable */ }
 }
 
 // ════════════════════════════════════════════════════════════
@@ -1534,14 +1853,26 @@ function dbOnce(path) {
 // ════════════════════════════════════════════════════════════
 
 // Create a new session
-async function createSession({ name, sessionName, scale, isSpectator }) {
+async function createSession({ name, sessionName, scale, isSpectator, preloadedTickets, jiraDomain }) {
+  S._leaving = false;
   S.userId = genId();
   S.userName = name;
   S.isMod = true;
-  S.isSpectator = isSpectator;
+  S._modId = S.userId;
+  S.isSpectator = !!isSpectator;
   S.scale = scale;
+  S.originalScale = scale.slice();
   S.sessionName = sessionName || 'Refinement Session';
   S.roomCode = S._demoMode ? DEMO_ROOM : genRoomCode();
+
+  const queue = Array.isArray(preloadedTickets) ? preloadedTickets : [];
+  const firstTicket = queue.length ? queue[0] : null;
+  const initialTitle = firstTicket
+    ? (firstTicket.summary ? `${firstTicket.key} - ${firstTicket.summary}` : firstTicket.key)
+    : '';
+  const initialJiraUrl = firstTicket ? (firstTicket.url || '') : '';
+  const resolvedDomain = jiraDomain || (firstTicket && getJiraDomain(firstTicket.url)) || _jiraDomain || '';
+  if (resolvedDomain) saveJiraDomain(resolvedDomain);
 
   const sessionData = {
     config: {
@@ -1549,11 +1880,13 @@ async function createSession({ name, sessionName, scale, isSpectator }) {
       scale: JSON.stringify(scale),
       originalScale: JSON.stringify(scale),
       autoReveal: true,
+      jiraDomain: resolvedDomain,
       createdAt: Date.now(),
     },
     status: 'waiting',
-    story: { title: '', jiraUrl: '', round: 1 },
+    story: { title: initialTitle, jiraUrl: initialJiraUrl, round: 1 },
     moderatorId: S.userId,
+    ticketQueue: queue,
   };
 
   await dbSet('sessions/' + S.roomCode, sessionData);
@@ -1562,20 +1895,13 @@ async function createSession({ name, sessionName, scale, isSpectator }) {
   await dbSet('sessions/' + S.roomCode + '/participants/' + S.userId, {
     name: S.userName,
     vote: null,
-    spectator: isSpectator,
+    spectator: !!isSpectator,
     online: true,
     joinedAt: Date.now(),
   });
 
-  // Persist host identity so we can rejoin after navigating away
-  try {
-    localStorage.setItem('sp_host_session', JSON.stringify({
-      roomCode:    S.roomCode,
-      userId:      S.userId,
-      userName:    S.userName,
-      sessionName: S.sessionName,
-    }));
-  } catch(e) { /* storage unavailable */ }
+  // Persist host identity (including spectator mode) so we can rejoin after navigating away
+  saveHostSession();
 
   // Set up disconnect cleanup
   if (!S._demoMode) {
@@ -1584,6 +1910,9 @@ async function createSession({ name, sessionName, scale, isSpectator }) {
   }
 
   enterRoom();
+  if (queue.length) {
+    enrichQueueTickets(queue).catch(() => {});
+  }
 }
 
 // Join an existing session
@@ -1596,20 +1925,23 @@ async function joinSession({ roomCode, name, isSpectator }) {
   if (!snap.exists()) return { error: 'Room not found. Check your room code.' };
 
   const data = snap.val();
+  S._leaving = false;
   S.userId = genId();
   S.userName = name;
   S.isMod = false;
-  S.isSpectator = isSpectator;
+  S._modId = data.moderatorId || null;
+  S.isSpectator = !!isSpectator;
   S.roomCode = code;
   S.scale = JSON.parse(data.config.scale || '[]');
   S.originalScale = JSON.parse(data.config.originalScale || data.config.scale || '[]');
   S.sessionName = data.config.name || 'Refinement Session';
   S.autoReveal = data.config.autoReveal !== false;
+  if (data.config && data.config.jiraDomain) saveJiraDomain(data.config.jiraDomain);
 
   await dbSet('sessions/' + code + '/participants/' + S.userId, {
     name: S.userName,
     vote: null,
-    spectator: isSpectator,
+    spectator: !!isSpectator,
     online: true,
     joinedAt: Date.now(),
   });
@@ -1654,42 +1986,50 @@ function leaveRoom(opts = {}) {
     }
   }
 
+  S._leaving = true;
+  clearTimeout(S._storyDebounce);
+  clearTimeout(S._jiraDebounce);
+
   // Detach all listeners
   S._listeners.forEach(fn => fn());
   S._listeners = [];
 
   if (S.roomCode && S.userId) {
+    if (!S._demoMode) {
+      db.ref('sessions/' + S.roomCode + '/participants/' + S.userId + '/online')
+        .onDisconnect().cancel().catch(() => {});
+    }
     if (S.isMod && endSessionForAll) {
-      // End session for everyone.
+      // End session for everyone and clear saved host session.
       dbRemove('sessions/' + S.roomCode).catch(() => {});
-      if (!S._demoMode) {
-        db.ref('sessions/' + S.roomCode + '/participants/' + S.userId + '/online')
-          .onDisconnect().cancel();
-      }
+      dismissRejoin();
     } else if (S.isMod) {
-      // Host leaves: preserve the session (history, polls, config) but clear moderatorId
-      // so anyone can claim host on rejoin. Remove own participant entry.
+      // Host leaves: preserve the session (history, polls, config, ticketQueue) but clear moderatorId
+      // so host can claim host on rejoin. Remove own participant entry.
       dbUpdate('sessions/' + S.roomCode, { moderatorId: null }).catch(() => {});
       dbRemove('sessions/' + S.roomCode + '/participants/' + S.userId).catch(() => {});
-      // Cancel the onDisconnect set we registered
-      if (!S._demoMode) {
-        db.ref('sessions/' + S.roomCode + '/participants/' + S.userId + '/online')
-          .onDisconnect().cancel();
-      }
     } else {
       dbRemove('sessions/' + S.roomCode + '/participants/' + S.userId).catch(() => {});
     }
   }
 
   S.roomCode = null; S.userId = null; S.userName = null;
-  S.isMod = false; S.myVote = null; S.participants = {};
-  S.scale = []; S.status = 'waiting'; S.storyTitle = '';
+  S.isMod = false; S._modId = null; S.isSpectator = false;
+  S.myVote = null; S.participants = {};
+  S.scale = []; S.originalScale = []; S.status = 'waiting';
+  S.storyTitle = ''; S.jiraUrl = ''; S.round = 0;
+  S.poll = null; S.history = []; S.pollHistory = []; S.ticketQueue = [];
+  S._pollDraft = null; S._pollKey = null;
+  S._autoRevealTriggered = false; S._pollAutoCloseTriggered = false;
+  _jiraCache = { url: null, data: null, error: null, loading: false };
+  S._leaving = false;
 
   const url = new URL(window.location.href);
   url.searchParams.delete('room');
   window.history.replaceState({}, '', url.toString());
 
   showScreen('landing');
+  checkRejoinBanner();
 }
 
 function subscribeRoom() {
@@ -1711,6 +2051,9 @@ function handleSessionUpdate(data) {
   S.jiraUrl     = (data.story && data.story.jiraUrl) || '';
   S.round       = (data.story && data.story.round) || 1;
   S.autoReveal  = !data.config || data.config.autoReveal !== false;
+  if (data.config && data.config.jiraDomain) {
+    saveJiraDomain(data.config.jiraDomain);
+  }
   // Sync scale from Firebase (allows host to change it mid-session)
   if (data.config && data.config.scale) {
     const parsedScale = JSON.parse(data.config.scale || '[]');
@@ -1722,6 +2065,12 @@ function handleSessionUpdate(data) {
   S.participants = data.participants || {};
   S.poll         = data.poll || null;
   S._pollKey     = S.poll ? `${S.poll.createdAt || 0}|${S.poll.question || ''}` : null;
+
+  // Normalize ticket queue from Firebase
+  const rawQueue = data.ticketQueue;
+  S.ticketQueue = Array.isArray(rawQueue)
+    ? rawQueue.filter(Boolean)
+    : Object.values(rawQueue || {}).filter(Boolean);
 
   // Build sorted history array from Firebase
   const rawHistory = data.history || {};
@@ -1736,16 +2085,20 @@ function handleSessionUpdate(data) {
     .sort((a, b) => (a.timestamp || 0) - (b.timestamp || 0));
 
   // Sync moderator status — works for both promotion AND demotion (e.g. after transfer)
-  S.isMod = data.moderatorId === S.userId;
+  S._modId = data.moderatorId || null;
+  S.isMod = S._modId === S.userId;
 
-  // Sync our own vote from state
+  // Sync our own vote & spectator status from state
   const me = S.participants[S.userId];
   S.myVote = me ? (me.vote || null) : null;
+  if (me && typeof me.spectator === 'boolean') {
+    S.isSpectator = me.spectator;
+  }
 
   // Detect if we were removed by the host
-  if (!S.isMod && !me) {
+  if (!S._leaving && !S.isMod && !me) {
     toast('You were removed from the session.', 'error');
-    leaveRoom();
+    leaveRoom({ skipTransferCheck: true });
     return;
   }
 
@@ -1810,6 +2163,7 @@ function renderRoom() {
   };
 
   safeRender('status', renderStatus);
+  safeRender('spectator-toggle', renderSpectatorToggle);
   safeRender('story', renderStory);
   // Render poll early so it is visible even if a later renderer errors out.
   safeRender('poll', renderPoll);
@@ -1818,6 +2172,18 @@ function renderRoom() {
   safeRender('mod-controls', renderModControls);
   safeRender('results', renderResults);
   safeRender('history', renderHistory);
+  safeRender('ticket-queue', renderTicketQueue);
+}
+
+function renderSpectatorToggle() {
+  const btn = document.getElementById('spectatorToggleBtn');
+  const txt = document.getElementById('spectatorToggleText');
+  if (!btn || !txt) return;
+  btn.classList.toggle('active', !!S.isSpectator);
+  txt.textContent = S.isSpectator ? '👁 Spectating' : '🗳 Voting';
+  btn.title = S.isSpectator
+    ? 'Currently spectating — click to switch to voting'
+    : 'Currently voting — click to switch to spectator mode';
 }
 
 function renderStatus() {
@@ -1931,8 +2297,10 @@ function renderParticipants() {
   }
 
   // Sort: mod first, then by joinedAt
-  entries.sort(([,a],[,b]) => {
-    if ((a.joined === 'mod') !== (b.joined === 'mod')) return a.joined === 'mod' ? -1 : 1;
+  entries.sort(([uidA, a], [uidB, b]) => {
+    const aIsMod = uidA === S._modId;
+    const bIsMod = uidB === S._modId;
+    if (aIsMod !== bIsMod) return aIsMod ? -1 : 1;
     return (a.joinedAt || 0) - (b.joinedAt || 0);
   });
 
@@ -2017,7 +2385,8 @@ function renderResults() {
 
   // Stats
   const numericVotes = entries.map(([,p]) => p.vote).filter(v => v && isNumeric(v)).map(numeric);
-  const allSame = entries.length > 0 && entries.every(([,p]) => p.vote === entries[0][1].vote);
+  const allSame = entries.length > 0 && entries[0][1].vote != null &&
+    entries.every(([,p]) => p.vote === entries[0][1].vote);
 
   statsEl.innerHTML = '';
   if (numericVotes.length > 0) {
@@ -2087,6 +2456,7 @@ function renderModControls() {
   const revealBtn       = document.getElementById('revealBtn');
   const cancelVotingBtn = document.getElementById('cancelVotingBtn');
   const resetBtn        = document.getElementById('resetBtn');
+  const nextTicketBtn   = document.getElementById('nextTicketBtn');
   const reEstBtn        = document.getElementById('reEstimateBtn');
   const updateJiraBtn   = document.getElementById('updateJiraPointsBtn');
   const arBtn           = document.getElementById('autoRevealBtn');
@@ -2102,6 +2472,13 @@ function renderModControls() {
     S.status !== 'revealed' || !(S.jiraUrl && extractJiraTicketId(S.jiraUrl) && /^https?:\/\//i.test(S.jiraUrl))
   );
   arBtn.classList.toggle('active', S.autoReveal);
+
+  const nextTicket = getNextQueuedTicket();
+  const showNextTicket = !!nextTicket && (S.status === 'revealed' || (S.status === 'waiting' && !S.storyTitle && !S.jiraUrl));
+  nextTicketBtn.classList.toggle('hidden', !showNextTicket);
+  if (showNextTicket) {
+    nextTicketBtn.textContent = '⏭ Next: ' + (nextTicket.key || 'ticket');
+  }
 
   // Hide transfer-host action when there is nobody eligible to receive host rights.
   transferHostBtn.classList.toggle('hidden', getOnlineTransferCandidates().length === 0);
@@ -2161,7 +2538,24 @@ function castVote(value) {
 }
 
 async function startVoting() {
+  if (!S.roomCode || !S.isMod) return;
+  clearTimeout(S._storyDebounce);
+  clearTimeout(S._jiraDebounce);
   await dbUpdate('sessions/' + S.roomCode, { status: 'voting' });
+}
+
+async function toggleSpectatorMode() {
+  if (!S.roomCode || !S.userId) return;
+  const newSpectator = !S.isSpectator;
+  S.isSpectator = newSpectator;
+  const updates = { spectator: newSpectator };
+  if (newSpectator) {
+    updates.vote = null;
+    S.myVote = null;
+  }
+  await dbUpdate('sessions/' + S.roomCode + '/participants/' + S.userId, updates);
+  if (S.isMod) saveHostSession({ isSpectator: newSpectator });
+  toast(newSpectator ? 'Switched to Spectator mode' : 'Switched to Voting mode');
 }
 
 async function cancelVoting() {
@@ -2175,12 +2569,14 @@ async function cancelVoting() {
 }
 
 async function revealVotes() {
-  // Save a history snapshot before revealing
-  const entries = Object.entries(S.participants).filter(([,p]) => p && !p.spectator);
+  if (!S.roomCode || !S.isMod || S.status !== 'voting') return;
+  // Save a history snapshot before revealing (exclude offline participants)
+  const entries = Object.entries(S.participants).filter(([,p]) => p && !p.spectator && p.online !== false);
   const numericVotes = entries.map(([,p]) => p.vote).filter(v => v && isNumeric(v)).map(numeric);
   const avg = numericVotes.length
     ? numericVotes.reduce((a, b) => a + b, 0) / numericVotes.length : null;
-  const allSame = entries.length > 0 && entries.every(([,p]) => p.vote === entries[0][1].vote);
+  const allSame = entries.length > 0 && entries[0][1].vote != null &&
+    entries.every(([,p]) => p.vote === entries[0][1].vote);
   const finalPoint = allSame && entries.length > 0
     ? (entries[0][1].vote || null)
     : (avg != null ? String(findNearestScale(avg) || avg.toFixed(1)) : null);
@@ -2199,11 +2595,27 @@ async function revealVotes() {
     round:      S.round,
   };
   const histKey = 'h' + Date.now();
-  await dbSet('sessions/' + S.roomCode + '/history/' + histKey, histEntry);
-  await dbUpdate('sessions/' + S.roomCode, { status: 'revealed' });
+  const updates = {
+    ['history/' + histKey]: histEntry,
+    status: 'revealed',
+  };
+
+  // Mark matching queued ticket as done with estimated points
+  const activeIdx = findActiveQueueIndex();
+  if (activeIdx !== -1 && S.ticketQueue[activeIdx]) {
+    const updatedQueue = S.ticketQueue.map((item, i) =>
+      i === activeIdx ? { ...item, done: true, estimatedPoints: finalPoint } : item
+    );
+    updates.ticketQueue = updatedQueue;
+  }
+
+  await dbUpdate('sessions/' + S.roomCode, updates);
 }
 
 async function resetRound() {
+  if (!S.roomCode || !S.isMod) return;
+  clearTimeout(S._storyDebounce);
+  clearTimeout(S._jiraDebounce);
   const updates = {
     status: 'waiting',
     'story/title': '',
@@ -2216,6 +2628,16 @@ async function resetRound() {
   await dbUpdate('sessions/' + S.roomCode, updates);
 }
 
+const SCALE_LABELS = {
+  __session:   'Session Scale',
+  storypoints: 'Story Points',
+  timebox:     'Time Box',
+  fibonacci:   'Fibonacci',
+  modified:    'Modified Fib',
+  tshirt:      'T-Shirt',
+  powers2:     'Powers of 2',
+};
+
 async function changeScale(presetKey) {
   if (!S.roomCode || !S.isMod) return;
   const newScale = presetKey === '__session' ? S.originalScale : SCALES[presetKey];
@@ -2226,12 +2648,15 @@ async function changeScale(presetKey) {
     updates['participants/' + uid + '/vote'] = null;
   });
   if (S.status === 'revealed') updates.status = 'waiting';
-  const label = presetKey === '__session' ? 'Session Scale' : (presetKey.replace('storypoints','Story Points').replace('timebox','Time Box'));
+  const label = SCALE_LABELS[presetKey] || presetKey;
   await dbUpdate('sessions/' + S.roomCode, updates);
   toast('Scale changed to ' + label);
 }
 
 async function reEstimate() {
+  if (!S.roomCode || !S.isMod) return;
+  clearTimeout(S._storyDebounce);
+  clearTimeout(S._jiraDebounce);
   // Keep the same story title and Jira URL, just reset votes and go back to waiting
   const updates = {
     status: 'waiting',
@@ -2244,7 +2669,7 @@ async function reEstimate() {
 }
 
 async function saveStory(title) {
-  if (!S.roomCode || !S.isMod) return;
+  if (!S.roomCode || !S.isMod || S.status !== 'waiting') return;
   const t = title.trim();
   await dbUpdate('sessions/' + S.roomCode + '/story', { title: t });
 }
@@ -2571,10 +2996,12 @@ async function removeParticipant(uid, name) {
 }
 
 async function saveJiraUrl(url) {
-  if (!S.roomCode || !S.isMod) return;
+  if (!S.roomCode || !S.isMod || S.status !== 'waiting') return;
   const u = url.trim();
   // Only allow http/https to prevent javascript: injection
   if (u && !/^https?:\/\//i.test(u)) return;
+  const domain = getJiraDomain(u);
+  if (domain) saveJiraDomain(domain);
   await dbUpdate('sessions/' + S.roomCode + '/story', { jiraUrl: u });
 }
 
@@ -2744,6 +3171,14 @@ async function updateJiraPoints() {
       toast('Jira story points updated to ' + value + '.', 'success');
     }
     _jiraCache = { url: null, data: null, error: null, loading: false };
+    // Sync updated story points into the ticket queue if present
+    const qIdx = findActiveQueueIndex();
+    if (qIdx !== -1 && S.ticketQueue[qIdx]) {
+      const updatedQueue = S.ticketQueue.map((item, i) =>
+        i === qIdx ? { ...item, storyPoints: value, done: true } : item
+      );
+      dbSet('sessions/' + S.roomCode + '/ticketQueue', updatedQueue).catch(() => {});
+    }
     syncJiraPanel(S.jiraUrl);
   } catch (e) {
     toast(e.message || 'Failed to update Jira story points.', 'error');
@@ -2759,8 +3194,23 @@ let _jiraCache    = { url: null, data: null, error: null, loading: false };
 let _jiraDomain   = '';
 const DEFAULT_JIRA_PROXY = 'https://floral-moon-66a9.nurrali786.workers.dev';
 let _jiraProxyUrl = DEFAULT_JIRA_PROXY;
+const _jiraDetailsCache = {}; // { url: issueJson }
+
+function loadJiraDomain() {
+  try {
+    _jiraDomain = (localStorage.getItem('sp_jira_domain') || '').trim().replace(/\/+$/, '');
+  } catch(e) { _jiraDomain = ''; }
+}
+
+function saveJiraDomain(domain) {
+  const clean = (domain || '').trim().replace(/\/+$/, '');
+  if (!clean || !/^https?:\/\//i.test(clean)) return;
+  _jiraDomain = clean;
+  try { localStorage.setItem('sp_jira_domain', _jiraDomain); } catch(e) {}
+}
 
 function loadJiraProxy() {
+  loadJiraDomain();
   try {
     const saved = localStorage.getItem('sp_jira_proxy_url');
     _jiraProxyUrl = (saved || DEFAULT_JIRA_PROXY || '').trim();
@@ -2775,7 +3225,7 @@ function saveJiraProxy(proxyUrl) {
 }
 
 function clearJiraProxy() {
-  _jiraProxyUrl = DEFAULT_JIRA_PROXY;
+  _jiraProxyUrl = '';
   try { localStorage.removeItem('sp_jira_proxy_url'); } catch(e) {}
   _jiraCache = { url: null, data: null, error: null, loading: false };
 }
@@ -2787,7 +3237,7 @@ function adfToHtml(node) {
 
   function applyMarks(text, marks) {
     let out = escHtml(text);
-    (marks || []).reverse().forEach(m => {
+    [...(marks || [])].reverse().forEach(m => {
       switch (m.type) {
         case 'strong':    out = `<strong>${out}</strong>`; break;
         case 'em':        out = `<em>${out}</em>`; break;
@@ -2798,7 +3248,9 @@ function adfToHtml(node) {
         case 'subscript':   out = `<sub>${out}</sub>`; break;
         case 'textColor': {
           const c = m.attrs && m.attrs.color;
-          if (c) out = `<span style="color:${escHtml(c)}">${out}</span>`;
+          if (c && /^(#[0-9a-fA-F]{3,8}|[a-zA-Z]+)$/.test(c)) {
+            out = `<span style="color:${escHtml(c)}">${out}</span>`;
+          }
           break;
         }
         case 'link': {
@@ -2873,23 +3325,35 @@ async function fetchJiraTicket(url) {
   const domainMatch = url.match(/^(https?:\/\/[^/]+)/i);
   const ticketId = extractJiraTicketId(url);
   if (!domainMatch || !ticketId) { renderJiraPanel(url); return; }
-  _jiraDomain = domainMatch[1];
-  const apiUrl = domainMatch[1] + '/rest/api/3/issue/' + ticketId +
-    '?fields=summary,description,status,issuetype,priority,assignee,customfield_10016,attachment';
+  saveJiraDomain(domainMatch[1]);
+  let spFieldId = _jiraStoryPointFieldCache[domainMatch[1]] || 'customfield_10016';
+  try {
+    spFieldId = await resolveJiraStoryPointFieldId(domainMatch[1]);
+  } catch(e) { /* fall back to customfield_10016 */ }
+  const fieldsList = Array.from(new Set([
+    'summary','description','status','issuetype','priority','assignee','attachment','customfield_10016',spFieldId
+  ])).join(',');
+  const apiUrl = domainMatch[1] + '/rest/api/3/issue/' + ticketId + '?fields=' + fieldsList;
   _jiraCache = { url, data: null, error: null, loading: true };
   renderJiraPanel(url);
   try {
     const proxyTarget = _jiraProxyUrl + '?url=' + encodeURIComponent(apiUrl);
     const res = await fetch(proxyTarget, { headers: { 'Accept': 'application/json' } });
+    // Ignore stale response if user switched to a different ticket mid-flight
+    if (S.jiraUrl && S.jiraUrl !== url) return;
     if (!res.ok) {
       const msg = (res.status === 401 || res.status === 403)
         ? 'Access denied — check your Jira credentials in the proxy Worker.'
         : 'Proxy error: ' + res.status;
       _jiraCache = { url, data: null, error: msg, loading: false };
     } else {
-      _jiraCache = { url, data: await res.json(), error: null, loading: false };
+      const json = await res.json();
+      if (S.jiraUrl && S.jiraUrl !== url) return;
+      _jiraDetailsCache[url] = json;
+      _jiraCache = { url, data: json, error: null, loading: false };
     }
   } catch(e) {
+    if (S.jiraUrl && S.jiraUrl !== url) return;
     _jiraCache = { url, data: null, error: 'Could not reach the proxy. Is it deployed?', loading: false };
   }
   renderJiraPanel(url);
@@ -2898,8 +3362,16 @@ async function fetchJiraTicket(url) {
 function syncJiraPanel(safeUrl) {
   if (!safeUrl) { document.getElementById('jiraCard').innerHTML = ''; return; }
   if (_jiraCache.url !== safeUrl) {
-    _jiraCache = { url: null, data: null, error: null, loading: false };
-    fetchJiraTicket(safeUrl);
+    const cached = _jiraDetailsCache[safeUrl];
+    if (cached) {
+      const d = getJiraDomain(safeUrl);
+      if (d) saveJiraDomain(d);
+      _jiraCache = { url: safeUrl, data: cached, error: null, loading: false };
+      renderJiraPanel(safeUrl);
+    } else {
+      _jiraCache = { url: null, data: null, error: null, loading: false };
+      fetchJiraTicket(safeUrl);
+    }
   } else {
     renderJiraPanel(safeUrl);
   }
@@ -2927,12 +3399,18 @@ function renderJiraPanel(url) {
         </div>
         <div class="jira-connect-row">
           <button class="btn btn-primary btn-sm" id="jiraSaveProxyBtn">Save</button>
+          <button class="btn btn-ghost btn-sm" id="jiraDefaultProxyBtn">Use default proxy</button>
         </div>
       </div>`;
     card.querySelector('#jiraSaveProxyBtn').addEventListener('click', () => {
       const val = card.querySelector('#jiraProxyInput').value.trim();
       if (!val || !/^https?:\/\//.test(val)) { toast('Enter a valid proxy URL.', 'error'); return; }
       saveJiraProxy(val);
+      _jiraCache = { url: null, data: null, error: null, loading: false };
+      fetchJiraTicket(url);
+    });
+    card.querySelector('#jiraDefaultProxyBtn').addEventListener('click', () => {
+      saveJiraProxy(DEFAULT_JIRA_PROXY);
       _jiraCache = { url: null, data: null, error: null, loading: false };
       fetchJiraTicket(url);
     });
@@ -2966,11 +3444,12 @@ function renderJiraPanel(url) {
   const key        = _jiraCache.data.key || extractJiraTicketId(url);
   const summary    = f.summary || '(No summary)';
 
-  // Auto-update story title to "KEY - Summary" if mod and in waiting state
+  // Auto-update story title to "KEY - Summary" only when title is empty or just the bare key
   if (key && summary && S.isMod && S.status === 'waiting') {
     const autoTitle = key + ' - ' + summary;
     const titleInput = document.getElementById('storyTitleInput');
-    if (titleInput && titleInput.value !== autoTitle) {
+    const currentTitle = (titleInput ? titleInput.value : S.storyTitle || '').trim();
+    if (titleInput && document.activeElement !== titleInput && (!currentTitle || currentTitle === key)) {
       titleInput.value = autoTitle;
       saveStory(autoTitle);
     }
@@ -2981,7 +3460,9 @@ function renderJiraPanel(url) {
   const priority   = (f.priority  && f.priority.name)      || '';
   const assignee   = (f.assignee  && f.assignee.displayName) || 'Unassigned';
   const assigneeAvatar = (f.assignee && f.assignee.avatarUrls && f.assignee.avatarUrls['24x24']) || '';
-  const storyPts   = f.customfield_10016 != null ? f.customfield_10016 : null;
+  const domainForUrl = getJiraDomain(url) || _jiraDomain;
+  const spFieldId  = _jiraStoryPointFieldCache[domainForUrl] || 'customfield_10016';
+  const storyPts   = f[spFieldId] != null ? f[spFieldId] : (f.customfield_10016 != null ? f.customfield_10016 : null);
   const descHtml   = f.description ? adfToHtml(f.description) : '';
 
   const imageAttachments = (f.attachment || [])
@@ -3086,7 +3567,15 @@ function checkAutoReveal() {
   if (allVoted) {
     S._autoRevealTriggered = true;
     toast('All voted — revealing…', 'success');
-    setTimeout(() => revealVotes(), 700);
+    setTimeout(() => {
+      if (!S.isMod || S.status !== 'voting' || !S.autoReveal) return;
+      const curVoters = Object.values(S.participants).filter(p => p && !p.spectator && p.online !== false);
+      if (curVoters.length > 0 && curVoters.every(p => p.vote != null)) {
+        revealVotes();
+      } else {
+        S._autoRevealTriggered = false;
+      }
+    }, 700);
   }
 }
 
@@ -3223,27 +3712,51 @@ function renderHistory() {
 
 // ── Rejoin as host / Transfer host ───────────────────────────────
 
-function checkRejoinBanner() {
-  let saved;
-  try { saved = JSON.parse(localStorage.getItem('sp_host_session') || 'null'); } catch(e) { return; }
-  if (!saved || !saved.roomCode) return;
+function getSavedHostSession() {
+  try { return JSON.parse(localStorage.getItem('sp_host_session') || 'null'); } catch(e) { return null; }
+}
 
+function checkRejoinBanner() {
+  const saved = getSavedHostSession();
   const banner = document.getElementById('rejoinBanner');
+  if (!saved || !saved.roomCode) {
+    banner.classList.add('hidden');
+    return;
+  }
+
   document.getElementById('rejoinBannerTitle').textContent =
     'Rejoin "' + (saved.sessionName || saved.roomCode) + '"';
   document.getElementById('rejoinBannerSub').textContent =
     'Room ' + saved.roomCode + ' · You were the facilitator';
+  document.getElementById('rejoinSpectate').checked = !!saved.isSpectator;
+  banner.classList.remove('hidden');
+}
+
+function checkJoinRejoinBanner(roomCode) {
+  const saved = getSavedHostSession();
+  const banner = document.getElementById('joinRejoinBanner');
+  if (!banner) return;
+  const code = (roomCode || '').toUpperCase().trim();
+  if (!saved || !saved.roomCode || !code || saved.roomCode !== code) {
+    banner.classList.add('hidden');
+    return;
+  }
+  document.getElementById('joinRejoinTitle').textContent =
+    'Rejoin "' + (saved.sessionName || saved.roomCode) + '" as host';
+  document.getElementById('joinRejoinSub').textContent =
+    'Room ' + saved.roomCode + ' · Welcome back, ' + (saved.userName || 'Facilitator');
+  document.getElementById('joinRejoinSpectate').checked = !!saved.isSpectator;
   banner.classList.remove('hidden');
 }
 
 function dismissRejoin() {
   try { localStorage.removeItem('sp_host_session'); } catch(e) {}
   document.getElementById('rejoinBanner').classList.add('hidden');
+  document.getElementById('joinRejoinBanner')?.classList.add('hidden');
 }
 
-async function rejoinAsHost() {
-  let saved;
-  try { saved = JSON.parse(localStorage.getItem('sp_host_session') || 'null'); } catch(e) {}
+async function rejoinAsHost(spectateOverride) {
+  const saved = getSavedHostSession();
   if (!saved || !saved.roomCode) { dismissRejoin(); return; }
 
   // Verify session still exists in Firebase
@@ -3257,25 +3770,48 @@ async function rejoinAsHost() {
     return;
   }
 
-  // Restore state
   const data = snap.val();
+  // Warn if another online participant is currently acting as host
+  if (data.moderatorId && data.moderatorId !== saved.userId) {
+    const activeMod = data.participants && data.participants[data.moderatorId];
+    if (activeMod && activeMod.online !== false) {
+      const ok = confirm(`${activeMod.name || 'Another participant'} is currently facilitating this room. Reclaim host rights?`);
+      if (!ok) return;
+    }
+  }
+
+  const isSpectator = typeof spectateOverride === 'boolean'
+    ? spectateOverride
+    : !!saved.isSpectator;
+  const existingMe = data.participants && data.participants[saved.userId];
+  const preservedVote = (!isSpectator && data.status !== 'waiting' && existingMe && existingMe.vote != null)
+    ? existingMe.vote
+    : null;
+
+  // Restore state
+  S._leaving    = false;
   S.userId      = saved.userId;
   S.userName    = saved.userName;
   S.roomCode    = saved.roomCode;
   S.sessionName = saved.sessionName || data.config?.name || 'Refinement Session';
   S.isMod       = true;
-  S.isSpectator = false;
+  S._modId      = S.userId;
+  S.isSpectator = isSpectator;
   S.scale       = JSON.parse(data.config?.scale || '[]');
   S.originalScale = JSON.parse(data.config?.originalScale || data.config?.scale || '[]');
   S.autoReveal  = data.config?.autoReveal !== false;
+  if (data.config && data.config.jiraDomain) saveJiraDomain(data.config.jiraDomain);
+
+  // Persist updated spectator choice
+  saveHostSession({ isSpectator });
 
   // Re-add ourselves as a participant and claim moderator
   await dbSet('sessions/' + saved.roomCode + '/participants/' + S.userId, {
     name:      S.userName,
-    vote:      null,
-    spectator: false,
+    vote:      preservedVote,
+    spectator: isSpectator,
     online:    true,
-    joinedAt:  Date.now(),
+    joinedAt:  (existingMe && existingMe.joinedAt) || Date.now(),
   });
   await dbUpdate('sessions/' + saved.roomCode, { moderatorId: S.userId });
 
@@ -3285,7 +3821,7 @@ async function rejoinAsHost() {
   }
 
   enterRoom();
-  toast('Rejoined as facilitator!', 'success');
+  toast(isSpectator ? 'Rejoined as facilitator (spectator)!' : 'Rejoined as facilitator!', 'success');
 }
 
 // ── Transfer host ─────────────────────────────────────────────────
@@ -3347,16 +3883,27 @@ async function confirmTransferHost(skipLeave = false) {
   if (!_transferTarget || !S.isMod) return;
   const newHost = S.participants[_transferTarget];
   if (!newHost) return;
-  const leaveAfterTransfer = _transferLeaveMode && !skipLeave;
+  const leaveAfterTransfer = _transferLeaveMode && skipLeave !== true;
 
-  // Atomic transfer when leaving: assign new host and remove current host in one write.
+  const roomCode = S.roomCode;
+  const oldUserId = S.userId;
+
   if (leaveAfterTransfer) {
-    await dbUpdate('sessions/' + S.roomCode, {
+    // Detach listeners & cancel onDisconnect before removing ourselves so
+    // handleSessionUpdate doesn't falsely fire "You were removed from the session."
+    S._leaving = true;
+    S._listeners.forEach(fn => fn());
+    S._listeners = [];
+    if (!S._demoMode && roomCode && oldUserId) {
+      db.ref('sessions/' + roomCode + '/participants/' + oldUserId + '/online')
+        .onDisconnect().cancel().catch(() => {});
+    }
+    await dbUpdate('sessions/' + roomCode, {
       moderatorId: _transferTarget,
-      ['participants/' + S.userId]: null,
+      ['participants/' + oldUserId]: null,
     });
   } else {
-    await dbUpdate('sessions/' + S.roomCode, { moderatorId: _transferTarget });
+    await dbUpdate('sessions/' + roomCode, { moderatorId: _transferTarget });
   }
 
   // Demote ourselves — update our own localStorage too
@@ -3368,6 +3915,7 @@ async function confirmTransferHost(skipLeave = false) {
   _transferLeaveMode = false;
   toast('Host transferred to ' + (newHost.name || 'new facilitator') + '.');
   if (leaveAfterTransfer) {
+    S.roomCode = null; S.userId = null;
     leaveRoom({ skipTransferCheck: true });
     return;
   }
@@ -3380,13 +3928,18 @@ async function reEstimateFromHistory(idx) {
   if (!S.isMod) return;
   const item = renderHistory._items && renderHistory._items[idx];
   if (!item) return;
+  clearTimeout(S._storyDebounce);
+  clearTimeout(S._jiraDebounce);
   // Restore story title + Jira URL from the history entry, reset votes, go to waiting
   const updates = {
     status: 'waiting',
-    'story/title':   item.story   || '',
+    'story/title':   item.story === '(untitled)' ? '' : (item.story || ''),
     'story/jiraUrl': item.jiraUrl || '',
     'story/round':   (S.round || 1) + 1,
   };
+  if (S.poll && !S.poll.active) {
+    updates.poll = null;
+  }
   Object.keys(S.participants).forEach(uid => {
     updates['participants/' + uid + '/vote'] = null;
   });
@@ -3411,6 +3964,486 @@ async function relaunchPollFromHistory(idx) {
   });
   document.getElementById('tabParticipants')?.click();
   toast('Poll re-launched: ' + (item.question || ''));
+}
+
+// ════════════════════════════════════════════════════════════
+//  JIRA PRELOAD QUEUE
+// ════════════════════════════════════════════════════════════
+let _createPreloadedTickets = [];
+let _preloadMode = 'paste'; // 'paste' | 'jql'
+let _jqlSearchResults = [];
+
+function normalizeJiraDomain(raw) {
+  const s = (raw || '').trim();
+  if (!s) return '';
+  const withProto = /^https?:\/\//i.test(s) ? s : 'https://' + s;
+  const m = withProto.match(/^(https?:\/\/[^/\s?#]+)/i);
+  return m ? m[1].replace(/\/+$/, '') : '';
+}
+
+function parsePreloadInput(rawText, fallbackDomain) {
+  const text = (rawText || '').trim();
+  if (!text) return [];
+  const baseDomain = normalizeJiraDomain(fallbackDomain || _jiraDomain);
+  const items = [];
+  const seen = new Set();
+
+  // First extract any full URLs
+  const tokens = text.split(/[\n,\s;]+/).map(t => t.trim()).filter(Boolean);
+  let detectedDomain = baseDomain;
+
+  tokens.forEach(tok => {
+    if (/^https?:\/\//i.test(tok)) {
+      const d = getJiraDomain(tok);
+      if (d && !detectedDomain) detectedDomain = d;
+    }
+  });
+
+  tokens.forEach(tok => {
+    const isUrl = /^https?:\/\//i.test(tok);
+    const key = extractJiraTicketId(tok.toUpperCase());
+    if (!isUrl && !key) return;
+
+    const dedupeKey = key || tok;
+    if (seen.has(dedupeKey)) return;
+    seen.add(dedupeKey);
+
+    let url = '';
+    if (isUrl) {
+      url = tok;
+    } else if (detectedDomain && key) {
+      url = detectedDomain + '/browse/' + key;
+    }
+
+    items.push({
+      id: 'q_' + genId(6),
+      key: key || tok.slice(0, 24),
+      url,
+      summary: '',
+      issueType: '',
+      status: '',
+      storyPoints: null,
+      estimatedPoints: null,
+      done: false,
+    });
+  });
+
+  return items;
+}
+
+async function searchJiraByJql(domainRaw, jqlRaw, unpointedOnly = false) {
+  const domain = normalizeJiraDomain(domainRaw);
+  const jql = (jqlRaw || '').trim();
+  if (!domain) throw new Error('Enter your Jira site URL (e.g. https://yourteam.atlassian.net).');
+  if (!jql) throw new Error('Enter a JQL query.');
+  if (!_jiraProxyUrl) throw new Error('Jira proxy is not configured.');
+
+  saveJiraDomain(domain);
+
+  let spFieldId = _jiraStoryPointFieldCache[domain] || 'customfield_10016';
+  try {
+    spFieldId = await resolveJiraStoryPointFieldId(domain);
+  } catch(e) { /* fallback to customfield_10016 */ }
+
+  const fields = Array.from(new Set([
+    'summary', 'status', 'issuetype', 'priority', 'customfield_10016', spFieldId
+  ])).join(',');
+
+  const params = 'jql=' + encodeURIComponent(jql) +
+    '&fields=' + encodeURIComponent(fields) +
+    '&maxResults=50';
+
+  let res = await fetch(_jiraProxyUrl + '?url=' + encodeURIComponent(domain + '/rest/api/3/search/jql?' + params), {
+    headers: { 'Accept': 'application/json' },
+  });
+  if (res.status === 404 || res.status === 405 || res.status === 410) {
+    res = await fetch(_jiraProxyUrl + '?url=' + encodeURIComponent(domain + '/rest/api/3/search?' + params), {
+      headers: { 'Accept': 'application/json' },
+    });
+  }
+
+  if (!res.ok) {
+    let detail = '';
+    try {
+      const errBody = await res.json();
+      detail = (errBody.errorMessages || []).join(' ');
+    } catch(e) {}
+    throw new Error('Jira search failed (' + res.status + ')' + (detail ? ': ' + detail : ''));
+  }
+
+  const data = await res.json();
+  const issues = Array.isArray(data.issues) ? data.issues : [];
+
+  const mapped = issues.map(issue => {
+    const f = issue.fields || {};
+    const pts = f[spFieldId] != null ? f[spFieldId] : (f.customfield_10016 != null ? f.customfield_10016 : null);
+    return {
+      id: 'q_' + genId(6),
+      key: issue.key,
+      url: domain + '/browse/' + issue.key,
+      summary: f.summary || '',
+      issueType: (f.issuetype && f.issuetype.name) || '',
+      status: (f.status && f.status.name) || '',
+      storyPoints: pts,
+      estimatedPoints: null,
+      done: false,
+    };
+  });
+
+  return unpointedOnly ? mapped.filter(item => item.storyPoints == null) : mapped;
+}
+
+async function enrichQueueTickets(items) {
+  if (!_jiraProxyUrl || !Array.isArray(items) || !items.length || !S.roomCode) return;
+  const byDomain = {};
+  items.forEach(item => {
+    if (!item || !item.key || !item.url || item.summary) return;
+    const d = getJiraDomain(item.url);
+    if (!d) return;
+    if (!byDomain[d]) byDomain[d] = [];
+    byDomain[d].push(item.key);
+  });
+
+  const enrichedMap = {};
+  for (const [domain, keys] of Object.entries(byDomain)) {
+    const uniqueKeys = [...new Set(keys)].slice(0, 50);
+    if (!uniqueKeys.length) continue;
+    try {
+      const jql = 'key in (' + uniqueKeys.join(',') + ')';
+      const fetched = await searchJiraByJql(domain, jql, false);
+      fetched.forEach(f => { enrichedMap[f.key] = f; });
+    } catch(e) { /* ignore enrichment failure silently */ }
+  }
+
+  if (!Object.keys(enrichedMap).length || !S.roomCode) return;
+  const updatedQueue = (S.ticketQueue || []).map(item => {
+    const info = item && enrichedMap[item.key];
+    if (!info) return item;
+    return {
+      ...item,
+      summary: item.summary || info.summary,
+      issueType: item.issueType || info.issueType,
+      status: item.status || info.status,
+      storyPoints: item.storyPoints != null ? item.storyPoints : info.storyPoints,
+    };
+  });
+  await dbSet('sessions/' + S.roomCode + '/ticketQueue', updatedQueue).catch(() => {});
+}
+
+function isQueueItemActive(item) {
+  if (!item) return false;
+  if (item.url && S.jiraUrl && item.url === S.jiraUrl) return true;
+  if (item.key) {
+    const activeKey = extractJiraTicketId(S.jiraUrl) || extractJiraTicketId(S.storyTitle);
+    if (activeKey && activeKey === item.key) return true;
+  }
+  return false;
+}
+
+function findActiveQueueIndex() {
+  return (S.ticketQueue || []).findIndex(isQueueItemActive);
+}
+
+function getNextQueuedTicket() {
+  const queue = S.ticketQueue || [];
+  if (!queue.length) return null;
+  const activeIdx = findActiveQueueIndex();
+  for (let i = activeIdx + 1; i < queue.length; i++) {
+    if (queue[i] && !queue[i].done) return queue[i];
+  }
+  return queue.find((item, i) => item && !item.done && i !== activeIdx) || null;
+}
+
+async function loadQueuedTicket(idx) {
+  if (!S.isMod || !S.roomCode) return;
+  const item = S.ticketQueue[idx];
+  if (!item) return;
+  if (S.status === 'voting') {
+    if (!confirm(`Voting is currently in progress. Switch to "${item.key}" and clear current votes?`)) return;
+  }
+
+  clearTimeout(S._storyDebounce);
+  clearTimeout(S._jiraDebounce);
+
+  const activeIdx = findActiveQueueIndex();
+  const updatedQueue = S.ticketQueue.map((q, i) => {
+    if (S.status === 'revealed' && i === activeIdx) {
+      return { ...q, done: true };
+    }
+    return q;
+  });
+
+  const title = item.summary ? `${item.key} - ${item.summary}` : item.key;
+  const updates = {
+    status: 'waiting',
+    'story/title': title,
+    'story/jiraUrl': item.url || '',
+    'story/round': (S.round || 1) + (S.status === 'waiting' && !S.storyTitle ? 0 : 1),
+    ticketQueue: updatedQueue,
+  };
+  if (S.poll && !S.poll.active) updates.poll = null;
+  Object.keys(S.participants).forEach(uid => {
+    updates['participants/' + uid + '/vote'] = null;
+  });
+
+  await dbUpdate('sessions/' + S.roomCode, updates);
+  toast('Loaded ' + item.key, 'success');
+}
+
+async function loadNextQueuedTicket() {
+  const next = getNextQueuedTicket();
+  if (!next) return;
+  const idx = S.ticketQueue.indexOf(next);
+  if (idx !== -1) await loadQueuedTicket(idx);
+}
+
+async function moveQueueItem(idx, delta) {
+  if (!S.isMod || !S.roomCode) return;
+  const target = idx + delta;
+  if (target < 0 || target >= S.ticketQueue.length) return;
+  const next = S.ticketQueue.slice();
+  const [moved] = next.splice(idx, 1);
+  next.splice(target, 0, moved);
+  await dbSet('sessions/' + S.roomCode + '/ticketQueue', next);
+}
+
+async function removeQueueItem(idx) {
+  if (!S.isMod || !S.roomCode) return;
+  const next = S.ticketQueue.filter((_, i) => i !== idx);
+  await dbSet('sessions/' + S.roomCode + '/ticketQueue', next);
+}
+
+async function clearTicketQueue() {
+  if (!S.isMod || !S.roomCode || !S.ticketQueue.length) return;
+  if (!confirm('Clear all preloaded tickets from the queue?')) return;
+  await dbSet('sessions/' + S.roomCode + '/ticketQueue', []);
+}
+
+function renderTicketQueue() {
+  const list = document.getElementById('ticketQueueList');
+  const countEl = document.getElementById('ticketQueueCount');
+  const toolbar = document.getElementById('queueToolbar');
+  const toolbarInfo = document.getElementById('queueToolbarInfo');
+  const clearBtn = document.getElementById('queueClearBtn');
+  if (!list) return;
+
+  const queue = S.ticketQueue || [];
+  const pendingCount = queue.filter(q => !q.done).length;
+  if (countEl) countEl.textContent = queue.length;
+  if (toolbar) toolbar.classList.toggle('hidden', !S.isMod);
+  if (toolbarInfo) toolbarInfo.textContent = queue.length ? `${pendingCount} pending · ${queue.length} total` : 'No tickets queued';
+  if (clearBtn) clearBtn.classList.toggle('hidden', queue.length === 0);
+
+  if (!queue.length) {
+    list.innerHTML = `<div class="ticket-queue-empty">
+      No preloaded Jira tickets yet.${S.isMod ? '<br>Click <strong>+ Preload</strong> above to add tickets for this session.' : ''}
+    </div>`;
+    return;
+  }
+
+  list.innerHTML = '';
+  queue.forEach((item, idx) => {
+    const active = isQueueItemActive(item);
+    const el = document.createElement('div');
+    el.className = 'ticket-queue-item' + (active ? ' is-active' : '') + (item.done ? ' is-done' : '');
+
+    const keyHtml = item.url && /^https?:\/\//i.test(item.url)
+      ? `<a class="ticket-queue-key" href="${escHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escHtml(item.key)}</a>`
+      : `<span class="ticket-queue-key">${escHtml(item.key)}</span>`;
+
+    const badges = [];
+    if (active) badges.push('<span class="ticket-queue-badge active">Current</span>');
+    if (item.estimatedPoints != null) badges.push(`<span class="ticket-queue-badge done">Est: ${escHtml(item.estimatedPoints)}</span>`);
+    else if (item.done) badges.push('<span class="ticket-queue-badge done">Done</span>');
+    if (item.storyPoints != null) badges.push(`<span class="ticket-queue-badge pts">Jira: ${escHtml(item.storyPoints)}</span>`);
+
+    el.innerHTML = `
+      <div class="ticket-queue-top">
+        <span class="ticket-queue-idx">#${idx + 1}</span>
+        ${keyHtml}
+        <span style="flex:1"></span>
+        ${badges.join('')}
+      </div>
+      ${item.summary ? `<div class="ticket-queue-summary" title="${escHtml(item.summary)}">${escHtml(item.summary)}</div>` : ''}
+      ${S.isMod ? `
+      <div class="ticket-queue-actions">
+        <button type="button" class="ticket-q-btn primary" data-action="load">${active ? 'Reload' : 'Load'}</button>
+        <button type="button" class="ticket-q-btn" data-action="up" ${idx === 0 ? 'disabled' : ''} title="Move up">↑</button>
+        <button type="button" class="ticket-q-btn" data-action="down" ${idx === queue.length - 1 ? 'disabled' : ''} title="Move down">↓</button>
+        <span style="flex:1"></span>
+        <button type="button" class="ticket-q-btn danger" data-action="remove" title="Remove">×</button>
+      </div>` : ''}
+    `;
+
+    if (S.isMod) {
+      el.querySelector('[data-action="load"]')?.addEventListener('click', () => loadQueuedTicket(idx));
+      el.querySelector('[data-action="up"]')?.addEventListener('click', () => moveQueueItem(idx, -1));
+      el.querySelector('[data-action="down"]')?.addEventListener('click', () => moveQueueItem(idx, 1));
+      el.querySelector('[data-action="remove"]')?.addEventListener('click', () => removeQueueItem(idx));
+    }
+    list.appendChild(el);
+  });
+}
+
+function setPreloadTab(mode) {
+  _preloadMode = mode;
+  document.getElementById('preloadTabPaste').classList.toggle('active', mode === 'paste');
+  document.getElementById('preloadTabJql').classList.toggle('active', mode === 'jql');
+  document.getElementById('preloadPastePane').classList.toggle('hidden', mode !== 'paste');
+  document.getElementById('preloadJqlPane').classList.toggle('hidden', mode !== 'jql');
+  document.getElementById('preloadPasteErr').classList.add('hidden');
+  document.getElementById('preloadJqlErr').classList.add('hidden');
+}
+
+function openPreloadModal() {
+  if (!S.isMod) return;
+  setPreloadTab('paste');
+  document.getElementById('preloadDomainInput').value = _jiraDomain || getJiraDomain(S.jiraUrl) || '';
+  document.getElementById('preloadTextarea').value = '';
+  document.getElementById('preloadJqlResults').innerHTML = '';
+  document.getElementById('preloadJqlResults').classList.add('hidden');
+  _jqlSearchResults = [];
+  document.getElementById('preloadModal').classList.remove('hidden');
+  document.getElementById('preloadTextarea').focus();
+}
+
+function closePreloadModal() {
+  document.getElementById('preloadModal').classList.add('hidden');
+}
+
+async function runPreloadJqlSearch() {
+  const errEl = document.getElementById('preloadJqlErr');
+  const resEl = document.getElementById('preloadJqlResults');
+  const btn = document.getElementById('preloadJqlSearchBtn');
+  errEl.classList.add('hidden');
+  const domain = document.getElementById('preloadDomainInput').value;
+  const jql = document.getElementById('preloadJqlInput').value;
+  const unpointedOnly = document.getElementById('preloadUnpointedOnly').checked;
+
+  btn.disabled = true;
+  btn.textContent = 'Searching…';
+  try {
+    const items = await searchJiraByJql(domain, jql, unpointedOnly);
+    _jqlSearchResults = items;
+    if (!items.length) {
+      resEl.classList.add('hidden');
+      errEl.textContent = 'No matching Jira tickets found.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    resEl.innerHTML = items.map((it, i) => `
+      <label class="jql-result-row">
+        <input type="checkbox" class="jql-result-check" data-idx="${i}" checked />
+        <span class="jql-result-key">${escHtml(it.key)}</span>
+        <span class="jql-result-summary">${escHtml(it.summary || '')}</span>
+        ${it.storyPoints != null ? `<span class="ticket-queue-badge pts">${escHtml(it.storyPoints)} pts</span>` : ''}
+      </label>
+    `).join('');
+    resEl.classList.remove('hidden');
+  } catch(e) {
+    resEl.classList.add('hidden');
+    errEl.textContent = e.message || 'JQL search failed.';
+    errEl.classList.remove('hidden');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Search';
+  }
+}
+
+async function addPreloadedTicketsToRoom() {
+  if (!S.isMod || !S.roomCode) return;
+  const domain = normalizeJiraDomain(document.getElementById('preloadDomainInput').value);
+  if (domain) {
+    saveJiraDomain(domain);
+    dbUpdate('sessions/' + S.roomCode + '/config', { jiraDomain: domain }).catch(() => {});
+  }
+
+  let incoming = [];
+  if (_preloadMode === 'paste') {
+    const raw = document.getElementById('preloadTextarea').value;
+    incoming = parsePreloadInput(raw, domain);
+    if (!incoming.length) {
+      const errEl = document.getElementById('preloadPasteErr');
+      errEl.textContent = 'Enter at least one Jira ticket URL or key (e.g. PROJ-123).';
+      errEl.classList.remove('hidden');
+      return;
+    }
+  } else {
+    const checked = Array.from(document.querySelectorAll('#preloadJqlResults .jql-result-check:checked'));
+    incoming = checked.map(cb => _jqlSearchResults[Number(cb.dataset.idx)]).filter(Boolean);
+    if (!incoming.length) {
+      const errEl = document.getElementById('preloadJqlErr');
+      errEl.textContent = 'Search and select at least one ticket to add.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+  }
+
+  const existingKeys = new Set((S.ticketQueue || []).map(q => q.key || q.url));
+  const uniqueIncoming = incoming.filter(item => !existingKeys.has(item.key || item.url));
+  const skipped = incoming.length - uniqueIncoming.length;
+
+  if (!uniqueIncoming.length) {
+    toast('All selected tickets are already in the queue.');
+    closePreloadModal();
+    return;
+  }
+
+  const nextQueue = [...(S.ticketQueue || []), ...uniqueIncoming];
+  await dbSet('sessions/' + S.roomCode + '/ticketQueue', nextQueue);
+
+  // If currently waiting with no story loaded, auto-load the first newly added ticket
+  if (S.status === 'waiting' && !S.storyTitle && !S.jiraUrl && uniqueIncoming[0]) {
+    const first = uniqueIncoming[0];
+    const title = first.summary ? `${first.key} - ${first.summary}` : first.key;
+    await dbUpdate('sessions/' + S.roomCode + '/story', {
+      title,
+      jiraUrl: first.url || '',
+    });
+  }
+
+  closePreloadModal();
+  document.getElementById('tabTickets')?.click();
+  toast(
+    `Added ${uniqueIncoming.length} ticket${uniqueIncoming.length === 1 ? '' : 's'} to queue` +
+    (skipped ? ` (${skipped} duplicate${skipped === 1 ? '' : 's'} skipped)` : ''),
+    'success'
+  );
+  enrichQueueTickets(uniqueIncoming).catch(() => {});
+}
+
+function updateCreatePreloadPreview() {
+  const domain = normalizeJiraDomain(document.getElementById('createJiraDomain').value);
+  const raw = document.getElementById('createPreloadInput').value;
+  _createPreloadedTickets = parsePreloadInput(raw, domain);
+  const pill = document.getElementById('createPreloadCount');
+  if (pill) {
+    pill.textContent = String(_createPreloadedTickets.length);
+    pill.classList.toggle('hidden', _createPreloadedTickets.length === 0);
+  }
+}
+
+function openLeaveModal() {
+  const title   = document.getElementById('leaveModalTitle');
+  const sub     = document.getElementById('leaveModalSub');
+  const confirm = document.getElementById('leaveConfirmBtn');
+  const endBtn  = document.getElementById('leaveEndBtn');
+  if (S.isMod) {
+    title.textContent = 'Leave session?';
+    if (getOnlineTransferCandidates().length > 0) {
+      sub.textContent = 'You can transfer host rights and leave, or end the session for everyone.';
+    } else {
+      sub.textContent = 'No other online participants are available to transfer host rights.';
+    }
+    confirm.textContent = 'Leave (keep session alive)';
+    endBtn.classList.remove('hidden');
+  } else {
+    title.textContent   = 'Leave session?';
+    sub.textContent     = 'You will be removed from the room. You can rejoin with the same room code.';
+    confirm.textContent = 'Leave';
+    endBtn.classList.add('hidden');
+  }
+  document.getElementById('leaveModal').classList.remove('hidden');
 }
 
 // ── XSS helper ──────────────────────────────────────────────
@@ -3467,14 +4500,22 @@ function initScalePresets() {
 // ════════════════════════════════════════════════════════════
 function wireEvents() {
   // Landing
-  document.getElementById('landingCreateBtn').addEventListener('click', () => showScreen('create'));
+  document.getElementById('landingCreateBtn').addEventListener('click', () => {
+    const domInput = document.getElementById('createJiraDomain');
+    if (domInput && !domInput.value && _jiraDomain) domInput.value = _jiraDomain;
+    updateCreatePreloadPreview();
+    showScreen('create');
+  });
   document.getElementById('landingJoinBtn').addEventListener('click', () => {
     showScreen('join');
     // Check URL for room param
     const urlRoom = new URLSearchParams(window.location.search).get('room');
     if (urlRoom) {
       document.getElementById('joinCode').value = urlRoom.toUpperCase();
+      checkJoinRejoinBanner(urlRoom);
       document.getElementById('joinName').focus();
+    } else {
+      checkJoinRejoinBanner(document.getElementById('joinCode').value);
     }
   });
 
@@ -3487,6 +4528,46 @@ function wireEvents() {
       if (e.key === 'Enter') document.getElementById('createSubmitBtn').click();
     });
   });
+
+  // Create: preload Jira tickets section
+  document.getElementById('createPreloadToggle').addEventListener('click', () => {
+    document.getElementById('createPreloadBox').classList.toggle('hidden');
+  });
+  document.getElementById('createJiraDomain').addEventListener('input', updateCreatePreloadPreview);
+  document.getElementById('createPreloadInput').addEventListener('input', updateCreatePreloadPreview);
+  document.getElementById('createPreloadJqlBtn').addEventListener('click', async () => {
+    const domain = document.getElementById('createJiraDomain').value;
+    const jql = document.getElementById('createPreloadJql').value;
+    const btn = document.getElementById('createPreloadJqlBtn');
+    btn.disabled = true; btn.textContent = 'Fetching…';
+    try {
+      const items = await searchJiraByJql(domain, jql, false);
+      if (!items.length) {
+        toast('No matching Jira tickets found.');
+      } else {
+        const ta = document.getElementById('createPreloadInput');
+        const existing = ta.value.trim();
+        const lines = items.map(it => it.url);
+        ta.value = existing ? existing + '\n' + lines.join('\n') : lines.join('\n');
+        // Preserve full summaries from JQL in _createPreloadedTickets
+        const byUrl = new Map(items.map(it => [it.url, it]));
+        updateCreatePreloadPreview();
+        _createPreloadedTickets = _createPreloadedTickets.map(t => byUrl.get(t.url) || t);
+        toast(`Fetched ${items.length} ticket${items.length === 1 ? '' : 's'} from Jira`, 'success');
+      }
+    } catch(e) {
+      toast(e.message || 'JQL search failed.', 'error');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Fetch';
+    }
+  });
+  document.querySelectorAll('.jql-preset-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const target = document.getElementById(chip.dataset.jqlTarget);
+      if (target) target.value = chip.dataset.jql || '';
+    });
+  });
+
   document.getElementById('createSubmitBtn').addEventListener('click', async () => {
     const name = document.getElementById('createName').value.trim();
     const session = document.getElementById('createSession').value.trim();
@@ -3507,10 +4588,18 @@ function wireEvents() {
     if (!valid) return;
 
     const scale = getSelectedScale();
+    const jiraDomain = normalizeJiraDomain(document.getElementById('createJiraDomain').value);
     const btn = document.getElementById('createSubmitBtn');
     btn.disabled = true; btn.textContent = 'Creating…';
     try {
-      await createSession({ name, sessionName: session, scale, isSpectator });
+      await createSession({
+        name,
+        sessionName: session,
+        scale,
+        isSpectator,
+        preloadedTickets: _createPreloadedTickets.slice(),
+        jiraDomain,
+      });
     } catch(e) {
       const errEl = document.getElementById('createError');
       errEl.textContent = 'Failed to create session: ' + e.message;
@@ -3526,9 +4615,11 @@ function wireEvents() {
     if (url.searchParams.get('room')) url.searchParams.delete('room');
     window.history.replaceState({}, '', url.toString());
     showScreen('landing');
+    checkRejoinBanner();
   });
   document.getElementById('joinCode').addEventListener('input', function() {
     this.value = this.value.toUpperCase();
+    checkJoinRejoinBanner(this.value);
   });
   // Enter key on join form inputs
   ['joinCode','joinName'].forEach(id => {
@@ -3561,28 +4652,27 @@ function wireEvents() {
     }
   });
 
-  // Room: copy link
+  // Room: spectator toggle, copy link, leave
+  document.getElementById('spectatorToggleBtn').addEventListener('click', toggleSpectatorMode);
   document.getElementById('copyRoomCodeBtn').addEventListener('click', copyRoomLink);
   document.getElementById('roomLogoBack').addEventListener('click', e => {
     e.preventDefault();
-    document.getElementById('leaveModal').classList.remove('hidden');
+    openLeaveModal();
   });
 
   // Room: story inline editing (auto-saves with debounce)
-  let storyDebounce = null;
   document.getElementById('storyTitleInput').addEventListener('input', function() {
-    clearTimeout(storyDebounce);
-    storyDebounce = setTimeout(() => saveStory(this.value), 600);
+    clearTimeout(S._storyDebounce);
+    S._storyDebounce = setTimeout(() => saveStory(this.value), 600);
   });
   document.getElementById('storyTitleInput').addEventListener('blur', function() {
-    clearTimeout(storyDebounce);
+    clearTimeout(S._storyDebounce);
     saveStory(this.value);
   });
 
   // Jira URL: auto-saves on blur; also auto-fills story title if empty
-  let jiraDebounce = null;
   document.getElementById('jiraUrlInput').addEventListener('input', function() {
-    clearTimeout(jiraDebounce);
+    clearTimeout(S._jiraDebounce);
     // Auto-extract ticket key → pre-fill story title
     const ticketId = extractJiraTicketId(this.value);
     const titleInput = document.getElementById('storyTitleInput');
@@ -3590,10 +4680,10 @@ function wireEvents() {
       titleInput.value = ticketId;
       saveStory(ticketId);
     }
-    jiraDebounce = setTimeout(() => saveJiraUrl(this.value), 800);
+    S._jiraDebounce = setTimeout(() => saveJiraUrl(this.value), 800);
   });
   document.getElementById('jiraUrlInput').addEventListener('blur', function() {
-    clearTimeout(jiraDebounce);
+    clearTimeout(S._jiraDebounce);
     saveJiraUrl(this.value);
   });
   document.getElementById('jiraClearBtn').addEventListener('click', () => {
@@ -3619,21 +4709,44 @@ function wireEvents() {
   document.getElementById('revealBtn').addEventListener('click', revealVotes);
   document.getElementById('cancelVotingBtn').addEventListener('click', cancelVoting);
   document.getElementById('resetBtn').addEventListener('click', resetRound);
+  document.getElementById('nextTicketBtn').addEventListener('click', loadNextQueuedTicket);
   document.getElementById('reEstimateBtn').addEventListener('click', reEstimate);
   document.getElementById('updateJiraPointsBtn').addEventListener('click', openJiraPointsModal);
   document.getElementById('modScaleSelect').addEventListener('change', function() {
     changeScale(this.value);
   });
 
-  // Poll
+  // Preload Jira tickets queue modal & sidebar actions
+  document.getElementById('openPreloadBtn').addEventListener('click', openPreloadModal);
+  document.getElementById('queueAddBtn').addEventListener('click', openPreloadModal);
+  document.getElementById('queueClearBtn').addEventListener('click', clearTicketQueue);
+  document.getElementById('preloadTabPaste').addEventListener('click', () => setPreloadTab('paste'));
+  document.getElementById('preloadTabJql').addEventListener('click', () => setPreloadTab('jql'));
+  document.getElementById('preloadJqlSearchBtn').addEventListener('click', runPreloadJqlSearch);
+  document.getElementById('preloadJqlInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') runPreloadJqlSearch();
+  });
+  document.getElementById('preloadCancelBtn').addEventListener('click', closePreloadModal);
+  document.getElementById('preloadAddBtn').addEventListener('click', addPreloadedTicketsToRoom);
+  document.getElementById('preloadModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('preloadModal')) closePreloadModal();
+  });
+
+  // Poll & Transfer Host
   document.getElementById('createPollBtn').addEventListener('click', openPollModal);
-  document.getElementById('transferHostBtn').addEventListener('click', openTransferModal);
+  document.getElementById('transferHostBtn').addEventListener('click', () => openTransferModal(false));
   document.getElementById('transferOnlyBtn').addEventListener('click', () => confirmTransferHost(true));
   document.getElementById('transferCancelBtn').addEventListener('click', () => {
     _transferLeaveMode = false;
     document.getElementById('transferModal').classList.add('hidden');
   });
-  document.getElementById('transferConfirmBtn').addEventListener('click', confirmTransferHost);
+  document.getElementById('transferConfirmBtn').addEventListener('click', () => confirmTransferHost(false));
+  document.getElementById('transferModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('transferModal')) {
+      _transferLeaveMode = false;
+      document.getElementById('transferModal').classList.add('hidden');
+    }
+  });
   document.getElementById('jiraPointsCancelBtn').addEventListener('click', closeJiraPointsModal);
   document.getElementById('jiraPointsUpdateBtn').addEventListener('click', updateJiraPoints);
   document.getElementById('jiraPointsUseSuggestedBtn').addEventListener('click', () => {
@@ -3665,27 +4778,11 @@ function wireEvents() {
   });
 
   // Leave modal
-  document.getElementById('leaveRoomBtn').addEventListener('click', () => {
-    const title   = document.getElementById('leaveModalTitle');
-    const sub     = document.getElementById('leaveModalSub');
-    const confirm = document.getElementById('leaveConfirmBtn');
-    const endBtn  = document.getElementById('leaveEndBtn');
-    if (S.isMod) {
-      title.textContent   = 'Leave session?';
-      if (getOnlineTransferCandidates().length > 0) {
-        sub.textContent = 'You can transfer host rights and leave, or end the session for everyone.';
-      } else {
-        sub.textContent = 'No other online participants are available to transfer host rights.';
-      }
-      confirm.textContent = 'Leave (keep session alive)';
-      endBtn.classList.remove('hidden');
-    } else {
-      title.textContent   = 'Leave session?';
-      sub.textContent     = 'You will be removed from the room. You can rejoin with the same room code.';
-      confirm.textContent = 'Leave';
-      endBtn.classList.add('hidden');
+  document.getElementById('leaveRoomBtn').addEventListener('click', openLeaveModal);
+  document.getElementById('leaveModal').addEventListener('click', e => {
+    if (e.target === document.getElementById('leaveModal')) {
+      document.getElementById('leaveModal').classList.add('hidden');
     }
-    document.getElementById('leaveModal').classList.remove('hidden');
   });
   document.getElementById('leaveCancelBtn').addEventListener('click', () => {
     document.getElementById('leaveModal').classList.add('hidden');
@@ -3699,14 +4796,27 @@ function wireEvents() {
     leaveRoom({ skipTransferCheck: true, endSessionForAll: true });
   });
 
-  document.getElementById('rejoinBtn').addEventListener('click', rejoinAsHost);
+  document.getElementById('rejoinBtn').addEventListener('click', () => {
+    rejoinAsHost(document.getElementById('rejoinSpectate').checked);
+  });
+  document.getElementById('joinRejoinBtn').addEventListener('click', () => {
+    rejoinAsHost(document.getElementById('joinRejoinSpectate').checked);
+  });
   document.getElementById('rejoinDismissBtn').addEventListener('click', dismissRejoin);
 
   // Setup demo button
   document.getElementById('setupDemoBtn').addEventListener('click', () => {
     S._demoMode = true;
     _demoChannel = new BroadcastChannel('sprint_poker_demo');
+    loadDemoStore();
     showScreen('landing');
+    checkRejoinBanner();
+    const urlRoom = new URLSearchParams(window.location.search).get('room');
+    if (urlRoom) {
+      showScreen('join');
+      document.getElementById('joinCode').value = urlRoom.toUpperCase();
+      checkJoinRejoinBanner(urlRoom);
+    }
     toast('Demo mode — works in this browser only.');
   });
 }
@@ -3724,7 +4834,6 @@ async function boot() {
 
   if (!fbOk) {
     showScreen('setup');
-    // If there's a room param, pre-fill join after demo mode selected
     return;
   }
 
@@ -3737,6 +4846,7 @@ async function boot() {
   if (urlRoom) {
     showScreen('join');
     document.getElementById('joinCode').value = urlRoom.toUpperCase();
+    checkJoinRejoinBanner(urlRoom);
     document.getElementById('joinName').focus();
   }
 }
@@ -3758,7 +4868,16 @@ function closeLightbox() {
   document.getElementById('lightbox').classList.remove('open');
   document.getElementById('lightboxImg').src = '';
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  closeLightbox();
+  closePreloadModal();
+  closePollModal();
+  closeJiraPointsModal();
+  _transferLeaveMode = false;
+  document.getElementById('transferModal')?.classList.add('hidden');
+  document.getElementById('leaveModal')?.classList.add('hidden');
+});
 </script>
 </body>
 </html>
