@@ -897,8 +897,13 @@
       border: 1px solid var(--border); border-radius: var(--r-lg);
       background: var(--elevated); padding: 10px 11px;
       display: flex; flex-direction: column; gap: 6px;
-      transition: border-color .15s, background .15s;
+      transition: border-color .15s, background .15s, opacity .15s, transform .12s;
     }
+    .ticket-queue-item.is-clickable { cursor: pointer; }
+    .ticket-queue-item.is-clickable:hover { border-color: var(--accent); }
+    .ticket-queue-item.is-dragging { opacity: .45; }
+    .ticket-queue-item.drag-over { border-color: var(--accent-l); box-shadow: 0 -2px 0 var(--accent); }
+    .ticket-queue-drag { color: var(--text-3); font-size: 12px; cursor: grab; user-select: none; letter-spacing: -1px; }
     .ticket-queue-item.is-active {
       border-color: var(--accent); background: rgba(99,102,241,.12);
     }
@@ -4241,11 +4246,19 @@ function renderTicketQueue() {
     return;
   }
 
+  let _dragQueueIdx = null;
   list.innerHTML = '';
   queue.forEach((item, idx) => {
     const active = isQueueItemActive(item);
     const el = document.createElement('div');
-    el.className = 'ticket-queue-item' + (active ? ' is-active' : '') + (item.done ? ' is-done' : '');
+    el.className = 'ticket-queue-item' +
+      (S.isMod ? ' is-clickable' : '') +
+      (active ? ' is-active' : '') +
+      (item.done ? ' is-done' : '');
+    if (S.isMod) {
+      el.draggable = true;
+      el.title = 'Click to load · Drag to reorder';
+    }
 
     const keyHtml = item.url && /^https?:\/\//i.test(item.url)
       ? `<a class="ticket-queue-key" href="${escHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escHtml(item.key)}</a>`
@@ -4259,6 +4272,7 @@ function renderTicketQueue() {
 
     el.innerHTML = `
       <div class="ticket-queue-top">
+        ${S.isMod ? '<span class="ticket-queue-drag" title="Drag to reorder">⋮⋮</span>' : ''}
         <span class="ticket-queue-idx">#${idx + 1}</span>
         ${keyHtml}
         <span style="flex:1"></span>
@@ -4276,6 +4290,41 @@ function renderTicketQueue() {
     `;
 
     if (S.isMod) {
+      el.addEventListener('click', e => {
+        if (e.target.closest('a, button')) return;
+        loadQueuedTicket(idx);
+      });
+      el.addEventListener('dragstart', e => {
+        _dragQueueIdx = idx;
+        el.classList.add('is-dragging');
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', String(idx));
+        }
+      });
+      el.addEventListener('dragend', () => {
+        _dragQueueIdx = null;
+        el.classList.remove('is-dragging');
+        list.querySelectorAll('.drag-over').forEach(n => n.classList.remove('drag-over'));
+      });
+      el.addEventListener('dragover', e => {
+        if (_dragQueueIdx === null || _dragQueueIdx === idx) return;
+        e.preventDefault();
+        if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+        el.classList.add('drag-over');
+      });
+      el.addEventListener('dragleave', () => el.classList.remove('drag-over'));
+      el.addEventListener('drop', async e => {
+        e.preventDefault();
+        el.classList.remove('drag-over');
+        if (_dragQueueIdx === null || _dragQueueIdx === idx) return;
+        const from = _dragQueueIdx;
+        _dragQueueIdx = null;
+        const next = S.ticketQueue.slice();
+        const [moved] = next.splice(from, 1);
+        next.splice(idx, 0, moved);
+        await dbSet('sessions/' + S.roomCode + '/ticketQueue', next);
+      });
       el.querySelector('[data-action="load"]')?.addEventListener('click', () => loadQueuedTicket(idx));
       el.querySelector('[data-action="up"]')?.addEventListener('click', () => moveQueueItem(idx, -1));
       el.querySelector('[data-action="down"]')?.addEventListener('click', () => moveQueueItem(idx, 1));
